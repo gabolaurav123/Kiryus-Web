@@ -97,15 +97,63 @@ test("passwords use salted scrypt, reject invalid formats and verify safely", ()
 });
 
 test("sessions store token hashes, expire, revoke on credential rotation and logout", () => {
-  const path = resolve(directory, "session.sqlite"); const store = new CrmStore(path); const version = fingerprint("credential-one");
-  const session = store.createSession("admin@example.org", version, 1000);
-  assert.equal(store.getSession(session.token, version, 2000)?.email, "admin@example.org");
-  assert.equal(store.getSession(session.token, "changed", 2000), null);
-  assert.equal(store.getSession(session.token, version, 1000 + SESSION_SECONDS * 1000), null);
-  assert.equal(store.getSession("invalid", version, 2000), null);
+  const path = resolve(directory, "session.sqlite"); const store = new CrmStore(path);
+  const password = "una-clave-segura-para-pruebas";
+  const hash = hashPassword(password);
+  store.team.syncOwner("admin@example.org", hash);
+  const session = store.team.login("admin@example.org", password, hash, 1000);
+  assert.equal(store.team.session(session.token, 2000)?.email, "admin@example.org");
+  assert.equal(store.team.session(session.token, 1000 + SESSION_SECONDS * 1000), null);
+  assert.equal(store.team.session("invalid", 2000), null);
   const db = new DatabaseSync(path); const row = db.prepare("SELECT token_hash FROM sessions").get() as { token_hash: string };
   assert.notEqual(row.token_hash, session.token); assert.equal(row.token_hash, fingerprint(session.token)); db.close();
-  store.deleteSession(session.token); assert.equal(store.getSession(session.token, version, 2000), null); store.close();
+  store.team.logout(session.token); assert.equal(store.team.session(session.token, 2000), null);
+  const second = store.team.login("admin@example.org", password, hash, 1000);
+  store.team.syncOwner("admin@example.org", hashPassword("otra-clave-segura-para-pruebas"));
+  assert.equal(store.team.session(second.token, 2000), null);
+  store.close();
+});
+
+test("team management preserves owner access and revokes sessions when permissions or credentials change", () => {
+  const path = resolve(directory, "team.sqlite");
+  const store = new CrmStore(path);
+  const password = "contraseña-larga-de-prueba";
+  const hash = hashPassword(password);
+  store.team.syncOwner("equipo@example.org", hash);
+  const input = { name: " Ana ", email: " ANA@EXAMPLE.ORG ", role: "editor", password };
+  const ana = store.team.create(input);
+  assert.equal(ana.email, "ana@example.org");
+  assert.equal(ana.name, "Ana");
+  assert.equal(ana.bootstrap, false);
+  assert.throws(() => store.team.create({ ...input, email: "ana@example.org" }), isCrmStatus(409));
+  assert.throws(() => store.team.create({ ...input, email: "equipo@example.org" }), isCrmStatus(409));
+  assert.throws(() => store.team.update("owner", { active: false }, ana.id), isCrmStatus(403));
+  assert.throws(() => store.team.update(ana.id, { active: "false" }, "owner"), isCrmStatus(400));
+  assert.throws(() => store.team.update(ana.id, { role: "typo" }, "owner"), isCrmStatus(400));
+  assert.throws(() => store.team.update(ana.id, { password: "short" }, "owner"), isCrmStatus(400));
+  assert.throws(() => store.team.update(ana.id, { password_hash: hash }, "owner"), isCrmStatus(400));
+  const editorLogin = store.team.login(ana.email, password, hash);
+  assert.equal(store.team.session(editorLogin.token)?.role, "editor");
+  store.team.update(ana.id, { role: "admin" }, "owner");
+  assert.equal(store.team.session(editorLogin.token), null);
+  assert.throws(() => store.team.update(ana.id, { role: "editor" }, ana.id), isCrmStatus(409));
+  const adminLogin = store.team.login(ana.email, password, hash);
+  store.team.update(ana.id, { active: false }, "owner");
+  assert.throws(() => store.team.login(ana.email, password, hash), isCrmStatus(401));
+  store.team.update(ana.id, { active: true }, "owner");
+  assert.equal(store.team.session(adminLogin.token), null);
+  const activeSession = store.team.login(ana.email, password, hash);
+  store.team.update(ana.id, { password: password + " nueva", email: "otra@example.org" }, "owner");
+  assert.equal(store.team.session(activeSession.token), null);
+  assert.throws(() => store.team.login(ana.email, password, hash), isCrmStatus(401));
+  assert.throws(() => store.team.login("otra@example.org", password, hash), isCrmStatus(401));
+  const changed = store.team.login("otra@example.org", password + " nueva", hash);
+  store.close();
+  const reopened = new CrmStore(path);
+  assert.equal(reopened.team.session(changed.token)?.userId, ana.id);
+  assert.equal(reopened.team.list()[0].bootstrap, true);
+  assert.doesNotMatch(JSON.stringify(reopened.team.list()), /scrypt|password/);
+  reopened.close();
 });
 
 test("CSRF rejects absent and foreign origins and cross-site fetches", () => {

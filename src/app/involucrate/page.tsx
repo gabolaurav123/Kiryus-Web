@@ -1,3 +1,5 @@
+import { pageContent } from "@/lib/cms/server";
+import type { CmsSearchParams } from "@/lib/cms/types";
 import { pageMetadata } from "@/lib/metadata";
 import { ParticipationForm } from "@/components/sections/ParticipationForm";
 import { Photo } from "@/components/ui/Photo";
@@ -10,27 +12,27 @@ export const metadata = pageMetadata(
   "Consulta visitas, voluntariado, estadías y colaboraciones en Kiryus. Prepara tu mensaje y conversa directamente con la comunidad por WhatsApp.",
   "/involucrate",
 );
-export default function ParticipatePage() {
+export default async function ParticipatePage({ searchParams }: { searchParams: CmsSearchParams }) {
+  const copy = await pageContent("involucrate", searchParams);
   return (
     <>
       <section className="page-hero container">
-        <p className="eyebrow">Involúcrate / Empezar una conversación</p>
+        <p className="eyebrow">{copy.label}</p>
         <div className="page-hero-grid">
           <h1>
-            Tu intención
+            {copy.title}
             <br />
-            <em>puede echar raíces.</em>
+            <em>{copy.accent}</em>
           </h1>
           <p>
-            No hace falta tener todas las respuestas. Cuéntanos qué te interesa
-            y a qué territorio te gustaría acercarte.
+            {copy.intro}
           </p>
         </div>
       </section>
       <section className="container form-layout">
         <aside className="participation-aside">
           <Photo image={getImage("comunidad-colaboracion")} />
-          <h2>Hay un punto de encuentro.</h2>
+          <h2>{copy.aside}</h2>
           <ul>
             <li>
               <Compass size={21} aria-hidden="true" />

@@ -1,3 +1,5 @@
+import { pageContent } from "@/lib/cms/server";
+import type { CmsSearchParams } from "@/lib/cms/types";
 import Link from "next/link";
 import { ArrowUpRight, Leaf, Users, Zap } from "lucide-react";
 import { pageMetadata } from "@/lib/metadata";
@@ -13,14 +15,15 @@ export const metadata = pageMetadata(
   "/nosotros",
 );
 
-export default function AboutPage() {
+export default async function AboutPage({ searchParams }: { searchParams: CmsSearchParams }) {
+  const copy = await pageContent("nosotros", searchParams);
   return (
     <div className={styles.page}>
       <EditorialHero
         id="nosotros-heading"
-        label="Nosotros / Comunidad Kiryus"
-        title={<>Una intención<br /><span>que echa raíces.</span></>}
-        description="Personas que se encuentran para cuidar la tierra, construir autonomía y aprender a vivir juntas. La comunidad empieza en lo que compartimos."
+        label={copy.label}
+        title={<>{copy.title}<br /><span>{copy.accent}</span></>}
+        description={copy.intro}
         image={getImage("comunidad-colaboracion")}
         caption="Kiryus / Una intención compartida"
       >
@@ -30,8 +33,8 @@ export default function AboutPage() {
         <div className={styles.split}>
           <div><p className={styles.kicker}>El origen / Un camino compartido</p><h2>De encontrarnos<br />a hacer comunidad.</h2></div>
           <div className={styles.body}>
-            <p>Kiryus se presenta como una iniciativa comunitaria sin fines de lucro iniciada en 2020. Nace del deseo de conectar personas alrededor del cuidado de la tierra, la autonomía y la colaboración.</p>
-            <p>Hoy, ese camino toma forma en dos aldeas: Argentina y Colombia. Cada una tiene su paisaje, su historia y su etapa. Las conecta una forma compartida de aprender y trabajar.</p>
+            <p>{copy.body}</p>
+            <p>{copy.history}</p>
             <p>España también forma parte de nuestra historia. Su aportación, sus encuentros y sus aprendizajes se conservan como legado de Kiryus.</p>
             <Link href="/legado/espana" className={styles.textLink}>Conoce el legado de España <ArrowUpRight size={18} aria-hidden="true" /></Link>
           </div>

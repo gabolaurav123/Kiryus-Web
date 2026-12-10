@@ -1,12 +1,13 @@
-import { parseLeadSubmission } from "@/lib/crm/core";
+import { CrmError, parseLeadSubmission } from "@/lib/crm/core";
 import { readJson } from "@/lib/crm/http";
-import { assertCrmOrigin, crmFailure, crmJson, getCrmStore, requestRateKey } from "@/lib/crm/server";
+import { assertCrmOrigin, crmFailure, crmJson, getCrmStore, isCrmConfigured, requestRateKey } from "@/lib/crm/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   try {
+    if (!isCrmConfigured()) throw new CrmError(503, "Las consultas se atienden por WhatsApp.");
     assertCrmOrigin(request);
     const store = getCrmStore();
     store.consumeLimits([{ key: "public:all", maximum: 200, windowSeconds: 3600 }, { key: `public:network:${requestRateKey(request)}`, maximum: process.env.CRM_TRUST_PROXY_HEADERS === "true" ? 12 : 30, windowSeconds: 3600 }]);

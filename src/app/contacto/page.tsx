@@ -1,3 +1,5 @@
+import { pageContent } from "@/lib/cms/server";
+import type { CmsSearchParams } from "@/lib/cms/types";
 import { ArrowUpRight } from "lucide-react";
 import { pageMetadata } from "@/lib/metadata";
 import { directWhatsapp, siteConfig } from "@/lib/config";
@@ -10,20 +12,20 @@ export const metadata = pageMetadata(
   "Conversa con Comunidad Kiryus por WhatsApp y conoce sus canales oficiales de Instagram y TikTok.",
   "/contacto",
 );
-export default function ContactPage() {
+export default async function ContactPage({ searchParams }: { searchParams: CmsSearchParams }) {
+  const copy = await pageContent("contacto", searchParams);
   return (
     <>
       <section className="page-hero container">
-        <p className="eyebrow">Contacto / Estamos cerca</p>
+        <p className="eyebrow">{copy.label}</p>
         <div className="page-hero-grid">
           <h1>
-            Conversemos
+            {copy.title}
             <br />
-            <em>lo que viene.</em>
+            <em>{copy.accent}</em>
           </h1>
           <p>
-            Para conocer una aldea, consultar una experiencia o compartir una
-            idea. El siguiente paso puede ser una conversación.
+            {copy.intro}
           </p>
         </div>
       </section>
@@ -73,8 +75,7 @@ export default function ContactPage() {
           <em>qué te interesa.</em>
         </h2>
         <p>
-          Prepara una consulta con la sede y el motivo de tu interés. Podrás
-          revisar el mensaje antes de enviarlo por WhatsApp.
+          {copy.help}
         </p>
         <Action href="/involucrate">Preparar mi consulta</Action>
       </section>

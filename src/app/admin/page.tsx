@@ -1,10 +1,8 @@
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
-import { getCrmSession } from "@/lib/crm/server";
-import { CrmDashboard } from "@/components/admin/CrmDashboard";
+import { adminArea } from "./AdminArea";
+import { Overview } from "@/components/admin/Overview";
 
-export default async function AdminPage() {
-  const session = getCrmSession((await cookies()).get("kiryus_admin_session")?.value);
-  if (!session) redirect("/admin/login");
-  return <CrmDashboard email={session.email} />;
+export default function AdminPage() {
+  return adminArea("inicio", (session, leadsEnabled) =>
+    <Overview admin={session.role === "admin"} leadsEnabled={leadsEnabled} />
+  );
 }

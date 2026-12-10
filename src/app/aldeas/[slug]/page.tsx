@@ -1,4 +1,6 @@
 import { notFound } from "next/navigation";
+import type { CmsSearchParams } from "@/lib/cms/types";
+import { pageContent } from "@/lib/cms/server";
 import Link from "next/link";
 import { ArrowUpRight, Check, MapPin } from "lucide-react";
 import { villages, getVillage } from "@/content/villages";
@@ -27,12 +29,15 @@ export async function generateMetadata({
 }
 export default async function VillagePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: CmsSearchParams;
 }) {
   const { slug } = await params;
   const village = getVillage(slug);
   if (!village) notFound();
+  const copy = await pageContent(village.slug, searchParams);
   const mainImage = village.image;
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(village.location)}`;
   return (
@@ -50,7 +55,7 @@ export default async function VillagePage({
             <br />
             <em>{village.focus.split(" ").slice(2).join(" ")}</em>
           </h1>
-          <p>{village.description}</p>
+          <p>{copy.intro}</p>
           <span className="location">
             <MapPin size={17} aria-hidden="true" />
             {village.location}
@@ -74,7 +79,7 @@ export default async function VillagePage({
           </h2>
         </div>
         <div className="prose">
-          <p>{village.introduction}</p>
+          <p>{copy.history}</p>
           <div className="village-timeline">
             {village.story.map((item) => (
               <div key={item.year}>
@@ -94,10 +99,7 @@ export default async function VillagePage({
               <br />
               <em>el territorio.</em>
             </h2>
-            <p>
-              Las líneas de trabajo conectan el cuidado del entorno con el
-              aprendizaje compartido.
-            </p>
+            <p>{copy.activitiesIntro}</p>
           </div>
           <ul>
             {village.activities.map((activity) => (

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDownToLine, ArrowLeft, ArrowRight, Check, LogOut, Mail, RefreshCw, Search, Trash2, X } from "lucide-react";
+import { ArrowDownToLine, ArrowLeft, ArrowRight, Check, Mail, RefreshCw, Search, Trash2, X } from "lucide-react";
 import type { Lead, LeadStatus } from "@/lib/crm/types";
 import { participationInterests, participationVillages } from "@/lib/participation";
 import styles from "./Admin.module.css";
@@ -32,7 +32,7 @@ function dateLabel(value: string) {
   return new Intl.DateTimeFormat("es", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(value));
 }
 
-export function CrmDashboard({ email }: { email: string }) {
+export function CrmDashboard() {
   const router = useRouter();
   const [draftFilters, setDraftFilters] = useState<Filters>(emptyFilters);
   const [filters, setFilters] = useState<Filters>(emptyFilters);
@@ -119,20 +119,10 @@ export function CrmDashboard({ email }: { email: string }) {
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Comprueba tu conexión."); }
     finally { setSaving(false); }
   }
-  async function logout() {
-    try {
-      const response = await fetch("/api/admin/logout", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
-      if (!response.ok) throw new Error("No pudimos cerrar la sesión. Inténtalo de nuevo.");
-      router.replace("/admin/login");
-      router.refresh();
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Comprueba tu conexión."); }
-  }
-
   return (
     <section className={styles.dashboard}>
       <header className={styles.topbar}>
-        <div><p className="eyebrow">Comunidad Kiryus / CRM</p><h1>Conversaciones <em>que crecen.</em></h1><p className={styles.muted}>Cada consulta, su historia y su próximo paso.</p></div>
-        <div className={styles.account}><span>{email}</span><button className={styles.secondary} onClick={logout}><LogOut size={16} aria-hidden="true" /> Cerrar sesión</button></div>
+        <div><h1>Consultas</h1><p className={styles.muted}>Revisa cada contacto y registra su seguimiento.</p></div>
       </header>
       <div className={styles.stats} aria-label="Resumen de consultas">
         {[{ value: "total", label: "Todas las consultas" }, ...statuses].map((item) => (

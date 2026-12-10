@@ -1,3 +1,5 @@
+import { pageContent } from "@/lib/cms/server";
+import type { CmsSearchParams } from "@/lib/cms/types";
 import { pageMetadata } from "@/lib/metadata";
 import { VillageCards } from "@/components/sections/VillageCards";
 import { LegacyPreview } from "@/components/sections/LegacyPreview";
@@ -7,20 +9,20 @@ export const metadata = pageMetadata(
   "Explora las aldeas Kiryus en Argentina y Colombia. Conoce cada territorio, sus prácticas y las posibilidades de acercarte a la comunidad.",
   "/aldeas",
 );
-export default function VillagesPage() {
+export default async function VillagesPage({ searchParams }: { searchParams: CmsSearchParams }) {
+  const copy = await pageContent("aldeas", searchParams);
   return (
     <>
       <section className="page-hero container">
-        <p className="eyebrow">Los territorios / Argentina y Colombia</p>
+        <p className="eyebrow">{copy.label}</p>
         <div className="page-hero-grid">
           <h1>
-            Lugares para
+            {copy.title}
             <br />
-            <em>crecer juntos.</em>
+            <em>{copy.accent}</em>
           </h1>
           <p>
-            Dos aldeas que se construyen desde las particularidades de cada paisaje,
-            con una intención compartida de cuidar y colaborar.
+            {copy.intro}
           </p>
         </div>
       </section>
@@ -29,9 +31,7 @@ export default function VillagesPage() {
         <div className="directory-note">
           <span className="eyebrow">Antes de acercarte</span>
           <p>
-            Cada aldea tiene sus propios procesos y condiciones. Las visitas y
-            estadías requieren coordinación previa; una consulta no confirma
-            disponibilidad ni una reserva.
+            {copy.note}
           </p>
         </div>
       </section>

@@ -1,3 +1,5 @@
+import { pageContent } from "@/lib/cms/server";
+import type { CmsSearchParams } from "@/lib/cms/types";
 import { BookOpen, HandHeart, Leaf } from "lucide-react";
 import { getImage, lifeImages } from "@/content/images";
 import { pageMetadata } from "@/lib/metadata";
@@ -13,14 +15,15 @@ export const metadata = pageMetadata(
   "/vida-en-comunidad",
 );
 
-export default function CommunityLifePage() {
+export default async function CommunityLifePage({ searchParams }: { searchParams: CmsSearchParams }) {
+  const copy = await pageContent("vida-en-comunidad", searchParams);
   return (
     <div className={styles.page}>
       <EditorialHero
         id="vida-heading"
-        label="La vida en Kiryus / Personas + Tierra"
-        title={<>Lo cotidiano<br /><span>también transforma.</span></>}
-        description="Compartir una tarea. Aprender una habilidad. Encontrarse alrededor de una mesa. La comunidad se construye en esos momentos."
+        label={copy.label}
+        title={<>{copy.title}<br /><span>{copy.accent}</span></>}
+        description={copy.intro}
         image={getImage("comunidad-circulo")}
         caption="Kiryus / Aprender a vivir juntos"
       >
@@ -38,7 +41,7 @@ export default function CommunityLifePage() {
       <section className={styles.section} id="momentos">
         <div className={styles.heading}>
           <div><p className={styles.kicker}>Momentos de la comunidad</p><h2>La vida sucede<br />entre nosotros.</h2></div>
-          <p>Fotografías reales compartidas por Kiryus. Amplía cada imagen para mirar con más calma.</p>
+          <p>{copy.body}</p>
         </div>
         <div className={styles.gallery}><Gallery images={lifeImages} /></div>
         <p className={styles.smallNote}>Estas fotografías forman parte del archivo general de la comunidad. No anuncian actividades próximas ni condiciones de alojamiento.</p>
@@ -55,7 +58,7 @@ export default function CommunityLifePage() {
         </ol>
       </section>
       <section className={styles.section}>
-        <div className={styles.callout}><div><h2>Hay un comienzo para cada camino.</h2><p>Cuéntanos qué te gustaría conocer o aportar. La comunidad podrá orientarte según el territorio y su momento actual.</p></div><Action href="/involucrate">Quiero participar</Action></div>
+        <div className={styles.callout}><div><h2>Hay un comienzo para cada camino.</h2><p>{copy.callout}</p></div><Action href="/involucrate">Quiero participar</Action></div>
       </section>
     </div>
   );

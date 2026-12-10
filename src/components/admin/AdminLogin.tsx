@@ -39,11 +39,11 @@ export function AdminLogin({ configured }: { configured: boolean }) {
     <section className={styles.login} aria-labelledby="admin-title">
       <div className={styles.icon}><LockKeyhole size={24} aria-hidden="true" /></div>
       <p className="eyebrow">Comunidad Kiryus / Administración</p>
-      <h1 id="admin-title">Cuidar cada <em>conversación.</em></h1>
-      <p className={styles.muted}>Acceso privado al seguimiento de consultas y participación.</p>
+      <h1 id="admin-title">Acceso del equipo</h1>
+      <p className={styles.muted}>Ingresa con tu cuenta de Kiryus para administrar el sitio.</p>
       {configured ? (
         <form onSubmit={login} className={styles.loginForm}>
-          <label>Correo administrativo
+          <label>Correo del equipo
             <input name="email" type="email" autoComplete="username" required maxLength={254} />
           </label>
           <label>Contraseña
@@ -57,8 +57,8 @@ export function AdminLogin({ configured }: { configured: boolean }) {
         </form>
       ) : (
         <div className={styles.notice} role="status">
-          <strong>Panel preparado, pendiente de activación.</strong>
-          <p>El acceso se habilitará cuando estén configurados el almacenamiento permanente y la cuenta administrativa.</p>
+          <strong>Acceso pendiente de activación</strong>
+          <p>La persona responsable del sitio debe habilitar el almacenamiento y la primera cuenta de administración.</p>
         </div>
       )}
       <Link className={styles.back} href="/">Volver a la comunidad</Link>

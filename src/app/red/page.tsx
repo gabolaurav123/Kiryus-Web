@@ -1,3 +1,5 @@
+import { pageContent } from "@/lib/cms/server";
+import type { CmsSearchParams } from "@/lib/cms/types";
 import Link from "next/link";
 import { ArrowUpRight, MapPin } from "lucide-react";
 import { villages } from "@/content/villages";
@@ -17,14 +19,15 @@ export const metadata = pageMetadata(
   "/red",
 );
 
-export default function NetworkPage() {
+export default async function NetworkPage({ searchParams }: { searchParams: CmsSearchParams }) {
+  const copy = await pageContent("red", searchParams);
   return (
     <div className={styles.page}>
       <EditorialHero
         id="red-heading"
-        label="La red Kiryus / Argentina + Colombia"
-        title={<>Distintas latitudes.<br /><span>El mismo horizonte.</span></>}
-        description="Cada territorio tiene su ritmo. Nos conecta el cuidado de la tierra y una forma compartida de aprender, colaborar y habitar."
+        label={copy.label}
+        title={<>{copy.title}<br /><span>{copy.accent}</span></>}
+        description={copy.intro}
         image={enhancedLandscape}
         quality={85}
         caption="Kiryus / Territorios que nos reúnen"
@@ -38,8 +41,7 @@ export default function NetworkPage() {
             <h2>Dos lugares.<br />Muchas posibilidades.</h2>
           </div>
           <p>
-            Argentina y Colombia dan vida a la comunidad hoy. Explora sus
-            proyectos y conoce la etapa de cada aldea antes de participar.
+            {copy.body}
           </p>
         </div>
         <div className={styles.villageGrid}>

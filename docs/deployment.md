@@ -56,16 +56,16 @@ La migración al dominio definitivo autorizada el 3 de octubre de 2026 requiere:
 4. Comprobar las redirecciones de sedes antiguas, incluida la variante con ñ, y las rutas nuevas.
 5. Verificar todas las páginas, imágenes, navegación móvil y formulario sin enviar consultas de prueba a la comunidad.
 
-El filesystem del servicio es efímero. El contenido del sitio vive en Git. El CRM incorporado debe permanecer desactivado hasta adjuntar un volumen persistente y configurar las credenciales; no guardar consultas en la capa efímera.
+El filesystem del servicio es efímero. Git conserva el contenido inicial. Las cuentas, los borradores y las revisiones del panel necesitan almacenamiento persistente para sobrevivir a los despliegues.
 
-## Activar el CRM
+## Activar el panel del equipo con un volumen
 
 El 1 de octubre de 2026 se verificó en el diálogo de Seenode el volumen mínimo de **5 GB por US$2,50/mes**. Unido a Basic, el total de Kiryus sería **US$6,50/mes**, con una sola réplica. El límite anterior era US$4/mes: no contratar el volumen hasta recibir la ampliación del límite. Su aprobación y creación se registrarán por separado.
 
 1. Adjuntar el volumen de 5 GB a `/data`. Su creación provoca una interrupción breve.
 2. Configurar `CRM_DATA_DIR=/data/kiryus-crm`, `CRM_ADMIN_EMAIL` con el correo responsable y `CRM_ADMIN_PASSWORD_HASH` generado localmente con `node scripts/hash-crm-password.mjs`. El responsable conserva su contraseña; nunca subirla a Git. Mantener `NEXT_PUBLIC_SITE_URL` igual al dominio principal del entorno (`https://www.comunidadkiryus.org` en producción) y una réplica.
-3. Aplicar y desplegar el commit revisado. El formulario y Privacidad son dinámicos y describen la recepción solo cuando están presentes la ruta persistente y las credenciales válidas. Si falta configuración, continúa el flujo de WhatsApp.
-4. Verificar login, consulta consentida, listado, notas, estados, CSV y cierre de sesión con datos ficticios. Reiniciar y comprobar que la consulta sigue presente. Eliminar solo los datos de esa verificación identificados como desechables.
+3. Mantener `CRM_LEADS_ENABLED=false` para que las consultas públicas continúen por WhatsApp. Aplicar la configuración y desplegar el commit revisado.
+4. Abrir `/admin`, iniciar sesión y comprobar las cuentas y el ciclo de borrador, vista previa y publicación. Verificar que los cambios sobreviven a un nuevo despliegue. Utilizar un entorno de prueba para las publicaciones de ensayo.
 5. Mantener backups restringidos y probar restauraciones según [crm.md](crm.md). No hay backup externo automático contratado.
 
 La prueba automatizada `pnpm test:crm` arranca el servidor de producción en 3102 con credenciales aleatorias y una base temporal, verifica persistencia tras reinicio y limpia exclusivamente su directorio de prueba. La CI también la ejecuta.

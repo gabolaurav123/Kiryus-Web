@@ -1,6 +1,9 @@
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { AdminLogin } from "@/components/admin/AdminLogin";
-import { isCrmConfigured } from "@/lib/crm/server";
+import { getCrmSession, isAdminConfigured, SESSION_COOKIE } from "@/lib/crm/server";
 
-export default function AdminLoginPage() {
-  return <AdminLogin configured={isCrmConfigured()} />;
+export default async function AdminLoginPage() {
+  if (getCrmSession((await cookies()).get(SESSION_COOKIE)?.value)) redirect("/admin");
+  return <AdminLogin configured={isAdminConfigured()} />;
 }

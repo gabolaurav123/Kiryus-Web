@@ -4,6 +4,7 @@ import "@fontsource-variable/manrope";
 import "./globals.css";
 import "./refresh.css";
 import { Header } from "@/components/layout/Header";
+import { PublicOnly } from "@/components/layout/PublicOnly";
 import { Footer } from "@/components/layout/Footer";
 import { FloatingWhatsApp } from "@/components/layout/FloatingWhatsApp";
 import { EventAnnouncement } from "@/components/events/EventAnnouncement";
@@ -42,11 +43,11 @@ export default function RootLayout({
         <a className="skip-link" href="#contenido">
           Saltar al contenido
         </a>
-        <Header />
+        <PublicOnly><Header /></PublicOnly>
         <main id="contenido" tabIndex={-1}>
           {children}
         </main>
-        <Footer />
+        <PublicOnly><Footer /></PublicOnly>
         <FloatingWhatsApp />
         <EventAnnouncement />
         <script

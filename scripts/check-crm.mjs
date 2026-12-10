@@ -4,6 +4,7 @@ import { randomBytes, randomUUID, scryptSync } from "node:crypto";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { basename, join, relative, resolve } from "node:path";
 import { once } from "node:events";
+import { checkAdminWorkflow } from "./check-admin-workflow.mjs";
 
 // NEXT_PUBLIC_SITE_URL is compiled into the production build by Next.js. Use
 // the same origin as that build; overriding it only at runtime cannot change it.
@@ -21,10 +22,10 @@ let server;
 let output = "";
 let cookie = "";
 
-async function start() {
+async function start(leadsEnabled = true) {
   output = "";
   server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", String(port)], {
-    env: { ...process.env, PORT: String(port), NEXT_PUBLIC_SITE_URL: origin, CRM_DATA_DIR: directory, CRM_ADMIN_EMAIL: "qa@example.com", CRM_ADMIN_PASSWORD_HASH: passwordHash, CRM_TRUST_PROXY_HEADERS: "false", NEXT_TELEMETRY_DISABLED: "1" },
+    env: { ...process.env, PORT: String(port), NEXT_PUBLIC_SITE_URL: origin, CRM_DATA_DIR: directory, CRM_ADMIN_EMAIL: "qa@example.com", CRM_ADMIN_PASSWORD_HASH: passwordHash, CRM_TRUST_PROXY_HEADERS: "false", CRM_LEADS_ENABLED: String(leadsEnabled), NEXT_TELEMETRY_DISABLED: "1" },
     stdio: ["ignore", "pipe", "pipe"],
   });
   server.stdout.on("data", (chunk) => { output += chunk; });
@@ -109,6 +110,17 @@ try {
   assert.equal((await persisted.json()).lead.notes, "=SUM(1,2)");
   assert.equal((await request(`/api/admin/leads/${lead.id}`, "DELETE", {})).status, 200);
   assert.equal((await request(`/api/admin/leads/${lead.id}`)).status, 404);
+  const { userId, homeId, key, marker } = await checkAdminWorkflow(base, origin, cookie);
+  await stop();
+  await start(false);
+  const usersAfterRestart = await (await request("/api/admin/users")).json();
+  assert.equal(usersAfterRestart.users.find(user => user.id === userId)?.active, false);
+  const pagesAfterRestart = await (await request("/api/admin/content")).json();
+  assert.equal(pagesAfterRestart.pages.find(page => page.id === homeId)?.published[key], marker);
+  assert.ok((await (await request("/")).text()).includes(marker));
+  assert.equal((await request("/api/admin/leads")).status, 403, "El contenido funciona con las consultas por WhatsApp");
+  assert.equal((await request("/api/admin/export.csv")).status, 403);
+  assert.equal((await request("/api/leads", "POST", fields)).status, 503);
   assert.equal((await request("/api/admin/logout", "POST", {})).status, 200);
   assert.equal((await request("/api/admin/leads")).status, 401);
   console.log("CRM HTTP aprobado: acceso, origen, consentimiento, validación, límites de cuerpo, idempotencia, seguimiento, CSV seguro, persistencia tras reinicio y cierre de sesión. Datos de prueba aislados.");

@@ -1,3 +1,5 @@
+import { pageContent } from "@/lib/cms/server";
+import type { CmsSearchParams } from "@/lib/cms/types";
 import Link from "next/link";
 import { ArrowUpRight, Check } from "lucide-react";
 import { spainLegacy } from "@/content/legacy";
@@ -12,19 +14,20 @@ export const metadata = pageMetadata(
   "/legado/espana",
 );
 
-export default function SpainLegacyPage() {
+export default async function SpainLegacyPage({ searchParams }: { searchParams: CmsSearchParams }) {
+  const copy = await pageContent("espana", searchParams);
   return (
     <>
       <section className="village-hero container">
         <div className="village-hero-copy">
           <Link href="/nosotros" className="breadcrumb">Nuestra historia / Legado</Link>
-          <p className="eyebrow">La memoria de Kiryus</p>
+          <p className="eyebrow">{copy.label}</p>
           <h1>
-            España,
+            {copy.title}
             <br />
-            <em>parte de nuestras raíces.</em>
+            <em>{copy.accent}</em>
           </h1>
-          <p>{spainLegacy.introduction}</p>
+          <p>{copy.intro}</p>
           <span className="eyebrow">Legado histórico</span>
         </div>
         <div className="village-hero-photo">
@@ -41,7 +44,7 @@ export default function SpainLegacyPage() {
           </h2>
         </div>
         <div className="prose">
-          <p>{spainLegacy.historicalContext}</p>
+          <p>{copy.history}</p>
           <p>
             Conservamos esta experiencia y sus fotografías para reconocer la
             aportación de las personas y del territorio al recorrido de Kiryus.

@@ -21,21 +21,28 @@ function configuration() {
   } catch { return null; }
 }
 
-export function isCrmConfigured() { return configuration() !== null; }
+export function isAdminConfigured() { return configuration() !== null; }
+
+export function isCrmConfigured() {
+  return process.env.CRM_LEADS_ENABLED === "true" && isAdminConfigured();
+}
 
 export function getCrmConfiguration() {
   const config = configuration();
-  if (!config) throw new CrmError(503, "El registro de consultas no está disponible. Puedes escribirnos por WhatsApp.");
+  if (!config) throw new CrmError(503, "El panel todavía no está configurado.");
   return config;
 }
 
-const globalCrm = globalThis as typeof globalThis & { __kiryusCrm?: { path: string; store: CrmStore } };
+const globalCrm = globalThis as typeof globalThis & { __kiryusCrm?: { path: string; version: string; store: CrmStore } };
 export function getCrmStore() {
   const config = getCrmConfiguration();
   const path = resolve(config.directory, "kiryus-crm.sqlite");
-  if (!globalCrm.__kiryusCrm || globalCrm.__kiryusCrm.path !== path) {
+  if (!globalCrm.__kiryusCrm || globalCrm.__kiryusCrm.path !== path || globalCrm.__kiryusCrm.version !== config.credentialVersion) {
+    const store = new CrmStore(path);
+    try { store.team.syncOwner(config.email, config.passwordHash); }
+    catch (error) { store.close(); throw error; }
     globalCrm.__kiryusCrm?.store.close();
-    globalCrm.__kiryusCrm = { path, store: new CrmStore(path) };
+    globalCrm.__kiryusCrm = { path, store, version: config.credentialVersion };
   }
   return globalCrm.__kiryusCrm.store;
 }
@@ -43,12 +50,24 @@ export function getCrmStore() {
 export function getCrmSession(token?: string) {
   const config = configuration();
   if (!config || !token) return null;
-  return getCrmStore().getSession(token, config.credentialVersion);
+  return getCrmStore().team.session(token);
+}
+
+export function requireTeam(request: Request) {
+  const session = getCrmSession(readCookie(request, SESSION_COOKIE));
+  if (!session) throw new CrmError(401, "Inicia sesión para acceder al panel.");
+  return session;
 }
 
 export function requireAdmin(request: Request) {
-  const session = getCrmSession(readCookie(request, SESSION_COOKIE));
-  if (!session) throw new CrmError(401, "Inicia sesión para acceder al panel.");
+  const session = requireTeam(request);
+  if (session.role !== "admin") throw new CrmError(403, "Necesitas una cuenta administradora.");
+  return session;
+}
+
+export function requireLeadsAdmin(request: Request) {
+  const session = requireAdmin(request);
+  if (!isCrmConfigured()) throw new CrmError(403, "Las consultas se atienden por WhatsApp.");
   return session;
 }
 

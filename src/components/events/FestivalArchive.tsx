@@ -1,3 +1,4 @@
+import type { CmsValues } from "@/lib/cms/types";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight, CalendarDays, Check, ChevronDown, MapPin, Music2 } from "lucide-react";
 import { Photo } from "@/components/ui/Photo";
@@ -19,7 +20,7 @@ function NextEncounterLink() {
 }
 
 /** Preserve the announced edition without presenting historical tickets as a live offer. */
-export function FestivalArchive() {
+export function FestivalArchive({ copy }: { copy: CmsValues }) {
   return <div className={styles.page} data-festival-archive>
     <section className={styles.hero} aria-labelledby="festival-title">
       <div className={styles.wrap}>
@@ -28,9 +29,9 @@ export function FestivalArchive() {
           <div className={styles.heroCopy}>
             <p className={styles.archiveBadge}>Edición 2026 · Fechas finalizadas</p>
             <h1 id="festival-title">Festival<br /><em>TuConexión</em><span>2026</span></h1>
-            <p className={styles.heroLead}>Naturaleza, música, arte y comunidad.<br />Un mismo propósito.</p>
+            <p className={styles.heroLead}>{copy.intro}<br />{copy.subtitle}</p>
             <p className={styles.location}><MapPin size={18} aria-hidden="true" />{festival.location}</p>
-            <p className={styles.archiveNotice}>Las fechas de esta edición ya pasaron. Aquí podés consultar el programa anunciado y sus protagonistas. Para conocer próximos encuentros, conversá con la comunidad.</p>
+            <p className={styles.archiveNotice}>{copy.notice}</p>
             <div className={styles.heroActions}><NextEncounterLink /><a href="#programa" className={styles.textLink}>Explorar la edición 2026<ArrowDown size={17} aria-hidden="true" /></a></div>
           </div>
           <div className={styles.heroVisual}>
@@ -54,7 +55,7 @@ export function FestivalArchive() {
     </div></nav>
 
     <section id="programa" className={styles.experienceSection} aria-labelledby="program-title"><div className={styles.wrap}>
-      <div className={styles.sectionHeading}><div><p className={styles.kicker}>01 / EL RECORRIDO DE 2026</p><h2 id="program-title">Soltar. Encontrarnos.<br /><em>Crear juntos.</em></h2></div><p>Este es el programa que se anunció para el 14 y 15 de noviembre de 2026. Elegí un día para explorar las actividades.</p></div>
+      <div className={styles.sectionHeading}><div><p className={styles.kicker}>01 / EL RECORRIDO DE 2026</p><h2 id="program-title">Soltar. Encontrarnos.<br /><em>Crear juntos.</em></h2></div><p>{copy.program}</p></div>
       <FestivalProgram archived />
       <details id="talleres" className={`${styles.disclosure} ${styles.archiveExperiences}`}>
         <summary><span><strong>Las experiencias del programa</strong><small>Naturaleza, movimiento, sonido y creación colectiva</small></span><ChevronDown size={21} aria-hidden="true" /></summary>
@@ -68,7 +69,7 @@ export function FestivalArchive() {
     </div></section>
 
     <section id="protagonistas" className={`${styles.staySection} ${styles.wrap}`} aria-labelledby="people-title">
-      <div className={styles.sectionHeading}><div><p className={styles.kicker}>02 / PERSONAS Y CAMINOS</p><h2 id="people-title">Quienes dieron forma<br /><em>a la propuesta.</em></h2></div><p>Conocé a las personas presentadas en esta edición y seguí explorando su trabajo.</p></div>
+      <div className={styles.sectionHeading}><div><p className={styles.kicker}>02 / PERSONAS Y CAMINOS</p><h2 id="people-title">Quienes dieron forma<br /><em>a la propuesta.</em></h2></div><p>{copy.people}</p></div>
       <div className={styles.peopleGrid}>
         {festivalPresenters.map((presenter) => <article key={presenter.id} className={styles.person}>
           <div className={styles.portrait}><Photo image={presenter.image} sizes="120px" /></div>

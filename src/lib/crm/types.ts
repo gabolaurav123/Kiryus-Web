@@ -25,7 +25,21 @@ export type LeadList = {
   pageSize: number;
   stats: LeadStats;
 };
-export type CrmSession = { email: string; expiresAt: string };
+export type TeamRole = "admin" | "editor";
+export type TeamUser = {
+  id: string;
+  name: string;
+  email: string;
+  role: TeamRole;
+  active: boolean;
+  bootstrap: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+export type CrmSession = Pick<TeamUser, "name" | "email" | "role"> & {
+  userId: string;
+  expiresAt: string;
+};
 export type LeadSubmission = ParticipationFields & {
   consent: true;
   website: string;

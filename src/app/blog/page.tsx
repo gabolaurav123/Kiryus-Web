@@ -1,3 +1,5 @@
+import { pageContent } from "@/lib/cms/server";
+import type { CmsSearchParams } from "@/lib/cms/types";
 import Image from "next/image";
 import Link from "next/link";
 import { BookOpen, ArrowUpRight, Leaf, Users } from "lucide-react";
@@ -22,14 +24,10 @@ export const metadata = {
   robots: { index: siteConfig.indexable, follow: siteConfig.indexable },
 };
 
-type BlogPageProps = {
-  searchParams: Promise<{
-    q?: string | string[];
-    categoria?: string | string[];
-  }>;
-};
+type BlogPageProps = { searchParams: CmsSearchParams };
 
 export default async function BlogPage({ searchParams }: BlogPageProps) {
+  const copy = await pageContent("blog", searchParams);
   const articles = await getPublishedArticles();
   const query = articles.length ? await searchParams : {};
   const search =
@@ -59,16 +57,15 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
     <>
       <section className="page-hero">
         <div className="container">
-          <p className="eyebrow">Conocimiento que se comparte</p>
-          <h1>Cuaderno y recursos</h1>
+          <p className="eyebrow">{copy.label}</p>
+          <h1>{copy.title}</h1>
           <p className="page-hero-intro">
-            Lecturas y caminos para acercarte a la vida en comunidad, el cuidado
-            de la tierra y los saberes cotidianos.
+            {copy.intro}
           </p>
         </div>
       </section>
       <section className={`container ${styles.resources}`} aria-labelledby="resources-title">
-        <div className={styles.heading}><h2 id="resources-title">Empieza por lo que te interesa.</h2><p>Recursos y páginas que ya puedes explorar.</p></div>
+        <div className={styles.heading}><h2 id="resources-title">{copy.resources}</h2><p>{copy.resourcesIntro}</p></div>
         <div className={styles.grid}>
           {[
             { href: herbalBook.sectionHref, Icon: BookOpen, tag: "E-book · 5 tomos", title: "Botiquín Herbal", detail: "Conoce la guía digital de plantas, preparaciones, usos tradicionales y precauciones.", cta: "Ver el e-book" },

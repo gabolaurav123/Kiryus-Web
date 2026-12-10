@@ -1,45 +1,19 @@
-import { createHash, createHmac, randomBytes, randomUUID, scryptSync, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { participationInterests, participationVillages, validateParticipation, type ParticipationFields } from "../participation";
-import { leadStatuses, type CrmSession, type Lead, type LeadFilters, type LeadList, type LeadStatus, type LeadSubmission } from "./types";
+import { leadStatuses, type Lead, type LeadFilters, type LeadList, type LeadStatus, type LeadSubmission } from "./types";
+import { TeamAccounts } from "./team";
+import { fingerprint } from "./credentials";
+import { CrmError } from "./errors";
 
-export class CrmError extends Error {
-  constructor(public status: number, message: string, public errors?: Record<string, string>) {
-    super(message);
-    this.name = "CrmError";
-  }
-}
+export { CrmError } from "./errors";
+export { fingerprint, hashPassword, isPasswordHash, verifyPassword } from "./credentials";
+export { SESSION_SECONDS, SESSION_COOKIE } from "./team";
 
-export const SESSION_SECONDS = 8 * 60 * 60;
-export const SESSION_COOKIE = "kiryus_admin_session";
 const NAME_FIELDS = ["interest", "village", "firstName", "lastName", "email", "phone", "message", "arrival", "departure"] as const;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const HASH_PATTERN = /^scrypt\$16384\$8\$1\$[a-f0-9]{32}\$[a-f0-9]{128}$/;
-
-export function isPasswordHash(value: string) {
-  return HASH_PATTERN.test(value);
-}
-
-export function hashPassword(password: string, salt = randomBytes(16).toString("hex")) {
-  if (password.length < 14 || password.length > 256) throw new Error("La contraseña debe tener entre 14 y 256 caracteres.");
-  if (!/^[a-f0-9]{32}$/.test(salt)) throw new Error("Salt inválido.");
-  const key = scryptSync(password, Buffer.from(salt, "hex"), 64, { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 });
-  return `scrypt$16384$8$1$${salt}$${key.toString("hex")}`;
-}
-
-export function verifyPassword(password: string, encoded: string) {
-  if (!isPasswordHash(encoded) || password.length > 256) return false;
-  const parts = encoded.split("$");
-  const actual = scryptSync(password, Buffer.from(parts[4], "hex"), 64, { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 });
-  return timingSafeEqual(actual, Buffer.from(parts[5], "hex"));
-}
-
-export function fingerprint(value: string) {
-  return createHash("sha256").update(value).digest("hex");
-}
-
 export function parseLeadSubmission(input: unknown): LeadSubmission {
   if (!input || typeof input !== "object" || Array.isArray(input)) throw new CrmError(400, "Revisa los datos de tu consulta.");
   const data = input as Record<string, unknown>;
@@ -89,6 +63,7 @@ function makeFilter(filters: LeadFilters) {
 
 /** Server-only persistence primitive. Import types.ts, never this module, from client code. */
 export class CrmStore {
+  readonly team: TeamAccounts;
   private db: DatabaseSync;
   private rateSalt: string;
   constructor(path: string) {
@@ -113,6 +88,7 @@ export class CrmStore {
       CREATE TABLE IF NOT EXISTS crm_metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL) STRICT;
       PRAGMA user_version=1;
     `);
+    this.team = new TeamAccounts(this.db);
     this.db.prepare("INSERT OR IGNORE INTO crm_metadata (key,value) VALUES ('rate_salt', ?)").run(randomBytes(32).toString("hex"));
     this.rateSalt = (this.db.prepare("SELECT value FROM crm_metadata WHERE key='rate_salt'").get() as { value: string }).value;
   }
@@ -207,24 +183,6 @@ export class CrmStore {
     const rows = this.db.prepare(`SELECT * FROM leads${filter.sql} ORDER BY created_at DESC, id DESC`).all(...filter.values) as LeadRow[];
     const columns: (keyof Lead)[] = ["id", "createdAt", "updatedAt", "status", "firstName", "lastName", "email", "phone", "interest", "village", "arrival", "departure", "message", "notes", "consentAt"];
     return "\uFEFF" + [columns.join(","), ...rows.map((row) => { const lead = readLead(row); return columns.map((key) => escapeCsvCell(lead[key])).join(","); })].join("\r\n") + "\r\n";
-  }
-
-  createSession(email: string, credentialVersion: string, now = Date.now()) {
-    this.db.prepare("DELETE FROM sessions WHERE expires_at <= ?").run(now);
-    const token = randomBytes(32).toString("base64url"); const expiresAt = now + SESSION_SECONDS * 1000;
-    this.db.prepare("INSERT INTO sessions (token_hash,email,credential_version,expires_at) VALUES (?,?,?,?)").run(fingerprint(token), email, credentialVersion, expiresAt);
-    return { token, expiresAt: new Date(expiresAt).toISOString() };
-  }
-
-  getSession(token: string | undefined, credentialVersion: string, now = Date.now()): CrmSession | null {
-    if (!token || !/^[a-zA-Z0-9_-]{43}$/.test(token)) return null;
-    const row = this.db.prepare("SELECT email,expires_at,credential_version FROM sessions WHERE token_hash=?").get(fingerprint(token)) as { email: string; expires_at: number; credential_version: string } | undefined;
-    if (!row || row.expires_at <= now || row.credential_version !== credentialVersion) return null;
-    return { email: row.email, expiresAt: new Date(row.expires_at).toISOString() };
-  }
-
-  deleteSession(token: string | undefined) {
-    if (token && /^[a-zA-Z0-9_-]{43}$/.test(token)) this.db.prepare("DELETE FROM sessions WHERE token_hash=?").run(fingerprint(token));
   }
 }
 

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import type { CmsSearchParams } from "@/lib/cms/types";
+import { pageContent } from "@/lib/cms/server";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight, Bed, Check, ChevronDown, MapPin, Music2, Tent, Ticket, Users } from "lucide-react";
 import { Photo } from "@/components/ui/Photo";
@@ -32,7 +34,7 @@ function BuyButton({ label = "Adquirir entrada", context }: { label?: string; co
   return <a href={festival.ticketUrl} target="_blank" rel="noopener noreferrer" className={styles.button} aria-label={`${label}${context ? ` · ${context}` : ""} (abre Fanz en otra pestaña)`}>{label}<ArrowUpRight size={20} aria-hidden="true" /></a>;
 }
 
-export default function FestivalPage() {
+export default async function FestivalPage({ searchParams }: { searchParams: CmsSearchParams }) {
   const past = getFestivalPhase() === "past";
   const eventSchema = {
     "@context": "https://schema.org", "@type": "Festival", name: festival.title, description: past ? archiveDescription : description,
@@ -49,7 +51,7 @@ export default function FestivalPage() {
       { "@type": "MusicGroup", name: festivalDuo.name, sameAs: festivalDuo.instagramUrl },
     ],
   };
-  if (past) return <><FestivalArchive /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(eventSchema).replace(/</g, "\\u003c") }} /></>;
+  if (past) return <><FestivalArchive copy={await pageContent("evento", searchParams)} /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(eventSchema).replace(/</g, "\\u003c") }} /></>;
   return <div className={styles.page} data-festival-page>
     <section className={styles.hero} aria-labelledby="festival-title"><div className={styles.wrap}>
       <div className={styles.heroTop}><Link href="/">Comunidad Kiryus / Argentina</Link><span>EVENTO · CUARTA EDICIÓN</span></div>

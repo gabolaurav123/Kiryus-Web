@@ -1,3 +1,5 @@
+import { pageContent } from "@/lib/cms/server";
+import type { CmsSearchParams } from "@/lib/cms/types";
 import Link from "next/link";
 import { ArrowUpRight, Leaf, Sprout, Zap } from "lucide-react";
 import { impactFigures, impactContext, sustainableGoals } from "@/content/impact";
@@ -21,14 +23,15 @@ const practices = [
   { Icon: Leaf, title: "Aprender haciendo.", text: "La colaboración, la producción local y el intercambio de conocimientos acompañan los procesos. Cada aldea desarrolla sus prácticas según su etapa y su entorno.", href: "/vida-en-comunidad", link: "Explora la vida en comunidad" },
 ];
 
-export default function RegenerationPage() {
+export default async function RegenerationPage({ searchParams }: { searchParams: CmsSearchParams }) {
+  const copy = await pageContent("regeneracion", searchParams);
   return (
     <div className={styles.page}>
       <EditorialHero
         id="regeneracion-heading"
-        label="Regeneración / El cuidado se vuelve práctica"
-        title={<>Pequeñas acciones.<br /><span>Territorios que cambian.</span></>}
-        description="Recuperar el suelo, construir con responsabilidad y compartir lo que aprendemos. El cuidado empieza en lo que hacemos cada día."
+        label={copy.label}
+        title={<>{copy.title}<br /><span>{copy.accent}</span></>}
+        description={copy.intro}
         image={enhancedDawn}
         quality={85}
         caption="Kiryus / Cuidar lo que nos sostiene"
@@ -38,7 +41,7 @@ export default function RegenerationPage() {
       <section className={styles.section} id="practicas">
         <div className={styles.heading}>
           <div><p className={styles.kicker}>De la intención a las manos</p><h2>Trabajar con la tierra.<br />Aprender de ella.</h2></div>
-          <p>Las prácticas parten del territorio y del trabajo colectivo. Estos son algunos de los caminos que desarrolla la comunidad.</p>
+          <p>{copy.body}</p>
         </div>
         <div className={styles.practiceGrid}>
           {practices.map(({ Icon, title, text, href, link }, index) => (

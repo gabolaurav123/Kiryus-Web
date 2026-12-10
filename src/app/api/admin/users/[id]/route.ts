@@ -1,0 +1,15 @@
+import { readJson } from "@/lib/crm/http";
+import { assertCrmOrigin, crmFailure, crmJson, getCrmStore, requireAdmin } from "@/lib/crm/server";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
+  try {
+    assertCrmOrigin(request);
+    const { id } = await context.params;
+    const input = await readJson(request, 4096);
+    const actor = requireAdmin(request);
+    return crmJson({ user: getCrmStore().team.update(id, input, actor.userId) });
+  } catch (error) { return crmFailure(error); }
+}

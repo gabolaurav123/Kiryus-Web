@@ -62,6 +62,10 @@ El CRM permite buscar y filtrar por estado, aldea e interés, consultar contacto
 
 Los enlaces `/involucrate?interes=voluntariado&aldea=colombia` pueden preseleccionar motivo y sede. Los valores válidos y las reglas del mensaje están centralizados en `src/lib/participation.ts`; el número y los perfiles oficiales, en `src/lib/config.ts`. Si cambia el flujo, actualizar también la información visible de privacidad.
 
+## Panel del equipo
+
+Desde `/admin`, el equipo puede editar los textos habilitados de la web, revisar borradores y consultar el historial de publicación. Administración también gestiona cuentas y permisos en `/admin/usuarios`. El seguimiento de consultas se habilita por separado con `CRM_LEADS_ENABLED=true`. La configuración de acceso y almacenamiento está en [la guía del panel](docs/crm.md).
+
 ## Contenido e imágenes
 
 | Ubicación | Función |
@@ -101,6 +105,6 @@ La [guía de despliegue](docs/deployment.md) incluye la configuración de Seenod
 
 ## Mantenimiento
 
-Editar desde Git, revisar el diff y ejecutar las comprobaciones antes de desplegar. Confirmar periódicamente contactos, condiciones por sede, enlaces externos y datos de impacto con la comunidad. Mantener el estado vacío del blog si todavía no hay material aprobado. Documentar los cambios de contenido, derechos y procedencia junto con los recursos afectados.
+Para editar los textos de las páginas, abrir `/admin/contenido`. El diseño, las imágenes y los artículos MDX se mantienen en Git. Confirmar con la comunidad los contactos y las condiciones de cada sede antes de publicarlos.
 
-El contenido editorial permanece en Git. Las consultas del CRM deben guardarse exclusivamente en un volumen persistente separado, con una sola réplica. Sin esa configuración no se reciben datos en el servidor. El servicio actual cuesta US$4/mes; un volumen de 5 GB añade US$2,50/mes y requiere ampliar el límite autorizado a US$6,50/mes antes de contratarlo. No hay credenciales administrativas predeterminadas ni públicas.
+El repositorio conserva los textos iniciales. Las cuentas, las sesiones, los cambios publicados desde el panel y los borradores se guardan en SQLite con una sola réplica y necesitan almacenamiento persistente. Las consultas de visitantes continúan por WhatsApp con `CRM_LEADS_ENABLED=false`. La guía del panel explica cómo configurar la cuenta principal y conservar los datos.
