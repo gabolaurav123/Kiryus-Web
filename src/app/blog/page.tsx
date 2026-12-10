@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BookOpen, ArrowUpRight } from "lucide-react";
+import { BookOpen, ArrowUpRight, Leaf, Users } from "lucide-react";
+import { herbalBook } from "@/content/botiquin-herbal";
+import styles from "./Resources.module.css";
 import {
   articleCategories,
   formatArticleDate,
@@ -13,7 +15,7 @@ import { getImage } from "@/content/images";
 
 export const metadata = {
   ...pageMetadata(
-    "Cuaderno de Kiryus",
+    "Cuaderno y recursos de Kiryus",
     "Historias, aprendizajes y prácticas de la Comunidad Kiryus. Explora los territorios y las personas que dan vida al proyecto.",
     "/blog",
   ),
@@ -57,12 +59,25 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
     <>
       <section className="page-hero">
         <div className="container">
-          <p className="eyebrow">Historias de la comunidad</p>
-          <h1>Cuaderno de Kiryus</h1>
+          <p className="eyebrow">Conocimiento que se comparte</p>
+          <h1>Cuaderno y recursos</h1>
           <p className="page-hero-intro">
-            Un lugar para compartir lo que aprendemos al convivir, cuidar la
-            tierra y trabajar juntos.
+            Lecturas y caminos para acercarte a la vida en comunidad, el cuidado
+            de la tierra y los saberes cotidianos.
           </p>
+        </div>
+      </section>
+      <section className={`container ${styles.resources}`} aria-labelledby="resources-title">
+        <div className={styles.heading}><h2 id="resources-title">Empieza por lo que te interesa.</h2><p>Recursos y páginas que ya puedes explorar.</p></div>
+        <div className={styles.grid}>
+          {[
+            { href: herbalBook.sectionHref, Icon: BookOpen, tag: "E-book · 5 tomos", title: "Botiquín Herbal", detail: "Conoce la guía digital de plantas, preparaciones, usos tradicionales y precauciones.", cta: "Ver el e-book" },
+            { href: "/regeneracion", Icon: Leaf, tag: "Prácticas en el territorio", title: "Habitar y regenerar", detail: "Permacultura, bioconstrucción y cuidado de los recursos en la propuesta de Kiryus.", cta: "Explorar las prácticas" },
+            { href: "/vida-en-comunidad", Icon: Users, tag: "La vida cotidiana", title: "Construir comunidad", detail: "Acércate a las tareas, los acuerdos y los encuentros que dan forma a una aldea.", cta: "Conocer la convivencia" },
+          ].map(({ href, Icon, tag, title, detail, cta }) => <Link href={href} key={href} className={styles.card}>
+            <div className={styles.cardTop}><Icon size={28} strokeWidth={1.5} aria-hidden="true" /><span>{tag}</span></div>
+            <h3>{title}</h3><p>{detail}</p><span className={styles.cardCta}>{cta}<ArrowUpRight size={19} aria-hidden="true" /></span>
+          </Link>)}
         </div>
       </section>
       <section
@@ -79,9 +94,9 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
               <BookOpen size={48} strokeWidth={1.25} aria-hidden="true" />
               <h2>Las historias empiezan en el territorio.</h2>
               <p>
-                Este cuaderno todavía no tiene artículos publicados. Mientras
-                tanto, puedes conocer la comunidad, explorar sus dos aldeas y
-                descubrir el legado de España.
+                Las crónicas de la comunidad se sumarán a este cuaderno cuando
+                estén listas. Mientras tanto, conoce nuestra historia y los
+                territorios que la hacen posible.
               </p>
               <div
                 style={{

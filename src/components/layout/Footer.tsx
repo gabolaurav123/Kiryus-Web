@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { villages } from "@/content/villages";
 import { herbalBook } from "@/content/botiquin-herbal";
+import { festivalPhase } from "@/lib/festival-status";
 import { directWhatsapp, siteConfig } from "@/lib/config";
 import { SocialIcon } from "@/components/ui/SocialIcon";
 import styles from "./Navigation.module.css";
@@ -24,12 +25,12 @@ export function Footer() {
           </div>
           <nav className={styles.footerGroup} aria-label="Explorar la comunidad">
             <h2>Explorar</h2>
-            <Link href="/evento" className={styles.footerEvent}><span className={styles.eventDot} aria-hidden="true" />Evento TuConexión 2026</Link>
+            <Link href="/evento" className={styles.footerEvent}>TuConexión 2026{festivalPhase === "past" ? " · Archivo" : ""}</Link>
             <Link href="/vida-en-comunidad">Vida en comunidad</Link>
             <Link href="/nosotros">Nuestra historia</Link>
             <Link href="/regeneracion">Regeneración</Link>
             <Link href="/red">La red</Link>
-            <Link href="/blog">Blog</Link>
+            <Link href="/blog">Cuaderno y recursos</Link>
             <Link href={herbalBook.sectionHref}>E-book · Botiquín Herbal</Link>
           </nav>
           <nav className={styles.footerGroup} aria-label="Aldeas y legado">

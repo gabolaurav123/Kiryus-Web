@@ -7,10 +7,12 @@ import { Reveal } from "@/components/motion/Reveal";
 import { HeroAtmosphere } from "@/components/motion/AmbientMotion";
 import { Closing } from "@/components/sections/Closing";
 import { HerbalBook } from "@/components/sections/HerbalBook";
+import { ParticipationFinder } from "@/components/discovery/ParticipationFinder";
 import { getImage } from "@/content/images";
 import { enhancedDawn, enhancedLandscape } from "@/content/enhanced-images";
 import { villages } from "@/content/villages";
 import { festival } from "@/content/festival";
+import { festivalPhase } from "@/lib/festival-status";
 import { pageMetadata } from "@/lib/metadata";
 import styles from "./Home.module.css";
 
@@ -23,7 +25,7 @@ const paths = [
 ];
 export default function Home() {
   return (<>
-    <Link href="/evento" className={styles.eventBanner}><span><strong>EVENTO / TUCONEXIÓN 2026</strong><span>{festival.shortDateLabel} · Aldea Kiryus, Tucumán</span></span><span>Ver evento<ArrowUpRight size={19} aria-hidden="true" /></span></Link>
+    {festivalPhase !== "past" && <Link href="/evento" className={styles.eventBanner}><span><strong>EVENTO / TUCONEXIÓN 2026</strong><span>{festival.shortDateLabel} · Aldea Kiryus, Tucumán</span></span><span>Ver evento<ArrowUpRight size={19} aria-hidden="true" /></span></Link>}
     <section className={styles.hero} aria-labelledby="home-title">
       <HeroAtmosphere className={styles.atmosphere}><ResponsiveHeroPhoto desktop={enhancedLandscape} mobile={enhancedDawn} /></HeroAtmosphere>
       <div className={styles.heroShade} />
@@ -39,6 +41,7 @@ export default function Home() {
       </div>
     </section>
     <nav id="explorar" className={`container ${styles.pathNav}`} aria-label="Encuentra lo que buscas en Kiryus">{paths.map(({ href, label, detail, Icon }, index) => (<Link key={href} href={href}><Icon size={21} strokeWidth={1.6} aria-hidden="true" /><div><span>{label}</span><small>{detail}</small></div><span className={styles.pathNumber}>0{index + 1}</span><ArrowUpRight className={styles.pathArrow} size={18} aria-hidden="true" /></Link>))}</nav>
+    <ParticipationFinder />
     <HerbalBook />
     <section className={`container ${styles.territories}`} aria-labelledby="territories-title">
       <Reveal className={styles.sectionHeading}><div><p className="eyebrow">Los lugares que nos reúnen</p><h2 id="territories-title">Dos paisajes.<br /><em>Una vida en común.</em></h2></div><div className={styles.sectionIntro}><p>Cada aldea tiene su ritmo y su manera de cuidar la tierra. Elige un territorio y conoce lo que está creciendo allí.</p><Link href="/red" className="text-link">Cómo se conecta la red <ArrowUpRight size={18} aria-hidden="true" /></Link></div></Reveal>

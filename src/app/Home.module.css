@@ -21,7 +21,7 @@
 .heroFooter { display:flex; align-items:center; justify-content:space-between; margin-top:auto; padding:26px 0; gap:15px; }
 .heroFooter p { display:flex; align-items:center; gap:9px; font-size:11px; letter-spacing:.025em; }
 .footerDivider { margin-inline:9px; color:#a7b7a9; }
-.heroFooter>a { width:40px; height:40px; display:grid; place-items:center; border:1px solid #ffffff55; border-radius:50%; }
+.heroFooter>a { width:46px; height:46px; display:grid; place-items:center; border:1px solid #ffffff55; border-radius:50%; }
 .heroFooter>a:hover { background:#d2f27a; color:#102d24; border-color:#d2f27a; }
 .hero a:focus-visible,.village:focus-visible,.photoCard:focus-visible,.networkCard .colorCard:focus-visible { outline:3px solid #d2f27a; outline-offset:-5px; }
 .heroActions :global(.button-light):focus-visible { outline-color:#fff; outline-offset:4px; }
@@ -125,7 +125,7 @@
   .heroFooter { padding-block:22px; gap:12px; }
   .heroFooter p { font-size:10px; gap:7px; }
   .heroMotto,.footerDivider { display:none; }
-  .heroFooter>a { width:35px; height:35px; flex-shrink:0; }
+  .heroFooter>a { width:46px; height:46px; flex-shrink:0; }
   .pathNav { grid-template-columns:1fr 1fr; padding-block:12px; }
   .pathNav>a { padding:13px 0; gap:10px; min-height:67px; border:0; }
   .pathNav>a:nth-child(2n) { padding-left:14px; border-left:1px solid var(--line); }

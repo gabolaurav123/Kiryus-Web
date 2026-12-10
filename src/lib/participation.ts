@@ -121,7 +121,21 @@ function isValidDate(value: string) {
   );
 }
 
-export function validateParticipation(input: ParticipationFields): {
+/** Calendar dates belong to the destination, independent of the visitor/server time zone. */
+export function getParticipationToday(village: ParticipationVillage | "", now = new Date()) {
+  const timeZone = village === "argentina" ? "America/Argentina/Tucuman" : "America/Bogota";
+  const parts = new Intl.DateTimeFormat("en", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now);
+  const value = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)!.value;
+  return `${value("year")}-${value("month")}-${value("day")}`;
+}
+
+type ParticipationValidationOptions = {
+  now?: Date;
+  /** Formatting an already-reviewed message must not throw when midnight passes. */
+  allowHistoricalDates?: boolean;
+};
+
+export function validateParticipation(input: ParticipationFields, options: ParticipationValidationOptions = {}): {
   valid: boolean;
   values: ParticipationFields;
   errors: ParticipationErrors;
@@ -172,6 +186,13 @@ export function validateParticipation(input: ParticipationFields): {
     errors.arrival = "Elige una fecha de llegada válida.";
   if (values.departure && !isValidDate(values.departure))
     errors.departure = "Elige una fecha de salida válida.";
+  if (!options.allowHistoricalDates && (values.arrival || values.departure)) {
+    const today = getParticipationToday(values.village, options.now);
+    if (values.arrival && !errors.arrival && values.arrival < today)
+      errors.arrival = "La llegada no puede estar en el pasado. Elige hoy o una fecha posterior, o deja las fechas vacías si aún no las sabes.";
+    if (values.departure && !errors.departure && values.departure < today)
+      errors.departure = "La salida no puede estar en el pasado. Elige hoy o una fecha posterior.";
+  }
   if (
     values.arrival &&
     values.departure &&
@@ -192,7 +213,8 @@ export function formatParticipationDate(value: string) {
 }
 
 export function composeParticipationMessage(input: ParticipationFields) {
-  const result = validateParticipation(input);
+  // Submission checks current dates; formatting a saved/reviewed message is timeless.
+  const result = validateParticipation(input, { allowHistoricalDates: true });
   if (!result.valid)
     throw new Error(
       "Completa y revisa los campos antes de preparar el mensaje.",

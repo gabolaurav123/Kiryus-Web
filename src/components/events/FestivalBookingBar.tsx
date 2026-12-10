@@ -1,8 +1,10 @@
 import { ArrowUpRight } from "lucide-react";
 import { festival, festivalTickets } from "@/content/festival";
+import { getFestivalPhase } from "@/lib/festival-status";
 import styles from "./FestivalBookingBar.module.css";
 
 export function FestivalBookingBar() {
+  if (getFestivalPhase() === "past") return null;
   const campingTicket = festivalTickets.find((ticket) => ticket.id === "camping");
   const campingPrice = campingTicket?.price.toLocaleString("es-AR");
 

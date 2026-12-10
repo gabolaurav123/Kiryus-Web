@@ -17,6 +17,7 @@ import { siteConfig } from "@/lib/config";
 import {
   composeParticipationMessage,
   createInitialParticipation,
+  getParticipationToday,
   getParticipationWhatsappUrl,
   parseParticipationQuery,
   participationInterests,
@@ -131,8 +132,22 @@ function ParticipationFormContent({
     requestAnimationFrame(() => focusField("firstName"));
   }
 
+  function recheckDates() {
+    const result = validateParticipation(values);
+    if (result.valid) return true;
+    setErrors(result.errors);
+    setReview(false);
+    setConsent(false);
+    setSendError("");
+    requestKey.current = null;
+    const first = Object.keys(result.errors)[0] as keyof ParticipationFields;
+    requestAnimationFrame(() => focusField(first));
+    return false;
+  }
+
   async function sendConsultation() {
     if (!consent || sending || received) return;
+    if (!recheckDates()) return;
     requestKey.current ??= crypto.randomUUID();
     setSending(true);
     setSendError("");
@@ -234,6 +249,7 @@ function ParticipationFormContent({
             href={getParticipationWhatsappUrl(values)}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={(event) => { if (!received && !recheckDates()) event.preventDefault(); }}
           >
             <MessageCircle size={20} aria-hidden="true" /> Abrir WhatsApp{" "}
             <ArrowUpRight size={18} aria-hidden="true" />
@@ -273,6 +289,7 @@ function ParticipationFormContent({
   }
 
   const errorFields = Object.keys(errors) as (keyof ParticipationFields)[];
+  const earliestDate = getParticipationToday(values.village);
   return (
     <section className={styles.card} aria-labelledby={`${id}-form-title`}>
       <div className={styles.step}>
@@ -323,6 +340,8 @@ function ParticipationFormContent({
                     name={`${id}-interest`}
                     value={interest.value}
                     checked={values.interest === interest.value}
+                    data-invalid={Boolean(errors.interest)}
+                    aria-describedby={describedBy("interest")}
                     onChange={() => change("interest", interest.value)}
                     required
                   />
@@ -440,7 +459,7 @@ function ParticipationFormContent({
               maxLength={40}
             />
             <p id={`${fieldId("phone")}-hint`} className={styles.hint}>
-              Incluye el prefijo internacional, por ejemplo +57 o +34.
+              Incluye el prefijo internacional, por ejemplo +57 (Colombia) o +54 (Argentina).
             </p>
             {fieldError("phone")}
           </div>
@@ -453,7 +472,7 @@ function ParticipationFormContent({
             </legend>
             <p className={styles.hint}>
               No hace falta tenerlas decididas. La estadía y la disponibilidad
-              se coordinan con la comunidad.
+              se coordinan con la comunidad. Si las indicas, elige hoy o una fecha posterior; se interpretan en la aldea elegida.
             </p>
             <div className={styles.fieldGrid}>
               <div className={styles.field}>
@@ -465,6 +484,7 @@ function ParticipationFormContent({
                   name="llegada"
                   type="date"
                   className={styles.input}
+                  min={earliestDate}
                   value={values.arrival}
                   onChange={(event) => change("arrival", event.target.value)}
                   aria-invalid={Boolean(errors.arrival)}
@@ -481,7 +501,7 @@ function ParticipationFormContent({
                   name="salida"
                   type="date"
                   className={styles.input}
-                  min={values.arrival || undefined}
+                  min={values.arrival > earliestDate ? values.arrival : earliestDate}
                   value={values.departure}
                   onChange={(event) => change("departure", event.target.value)}
                   aria-invalid={Boolean(errors.departure)}

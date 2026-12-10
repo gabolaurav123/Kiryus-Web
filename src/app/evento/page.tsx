@@ -5,16 +5,25 @@ import { Photo } from "@/components/ui/Photo";
 import { SocialIcon } from "@/components/ui/SocialIcon";
 import { FestivalProgram } from "@/components/events/FestivalProgram";
 import { FestivalBookingBar } from "@/components/events/FestivalBookingBar";
+import { FestivalArchive } from "@/components/events/FestivalArchive";
 import { festival, festivalAlwaysOn, festivalExtras, festivalFaqs, festivalIncludes, festivalPackingList, festivalPurchaseConditions, festivalRoomPackingList, festivalTickets, festivalWorkshops } from "@/content/festival";
 import { festivalDuo, festivalPresenters } from "@/content/festival-presenters";
 import { enhancedDawn } from "@/content/enhanced-images";
 import { pageMetadata } from "@/lib/metadata";
 import { siteConfig } from "@/lib/config";
+import { getFestivalPhase } from "@/lib/festival-status";
 import styles from "./Evento.module.css";
 
 const description = "TuConexión 2026: 14 y 15 de noviembre en Aldea Kiryus, Tucumán. Dos días y una noche, con todas las experiencias y comidas. Camping o habitación compartida.";
-const baseMetadata = pageMetadata("Festival TuConexión 2026 · Entradas y programa", description, "/evento");
-export const metadata: Metadata = { ...baseMetadata, openGraph: { ...baseMetadata.openGraph, locale: "es_AR" } };
+const archiveDescription = "Archivo de TuConexión 2026, anunciado para el 14 y 15 de noviembre en Aldea Kiryus, Tucumán. Programa, protagonistas y modalidades de esa edición.";
+// This project uses the previous caching model (cacheComponents is not enabled).
+// Revalidate date-sensitive content so a finished edition cannot remain on sale indefinitely.
+export const revalidate = 3600;
+export function generateMetadata(): Metadata {
+  const past = getFestivalPhase() === "past";
+  const baseMetadata = pageMetadata(past ? "TuConexión 2026 · Archivo de la edición" : "Festival TuConexión 2026 · Entradas y programa", past ? archiveDescription : description, "/evento");
+  return { ...baseMetadata, openGraph: { ...baseMetadata.openGraph, locale: "es_AR" } };
+}
 const formatPrice = (price: number) => `$${new Intl.NumberFormat("es-AR").format(price)}`;
 const inquiry = `https://wa.me/${siteConfig.whatsapp}?text=${encodeURIComponent("Hola, Comunidad Kiryus. Quiero consultar sobre TuConexión 2026, Camping, Habitación compartida y transporte opcional.")}`;
 const duoImage = { src: "/images/evento/alma-qhana.webp", alt: "Marité y Carlos Sat Nam en un concierto de Alma Qhana", width: 2450, height: 1634, position: "50% 80%" };
@@ -24,18 +33,23 @@ function BuyButton({ label = "Adquirir entrada", context }: { label?: string; co
 }
 
 export default function FestivalPage() {
+  const past = getFestivalPhase() === "past";
   const eventSchema = {
-    "@context": "https://schema.org", "@type": "Festival", name: festival.title, description,
+    "@context": "https://schema.org", "@type": "Festival", name: festival.title, description: past ? archiveDescription : description,
     url: `${siteConfig.url}/evento`, startDate: festival.startDate, endDate: festival.endDate,
-    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode", eventStatus: "https://schema.org/EventScheduled",
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    ...(!past ? {
+      eventStatus: "https://schema.org/EventScheduled",
+      offers: festivalTickets.map(({ name, price }) => ({ "@type": "Offer", name, price, priceCurrency: "ARS", url: festival.ticketUrl })),
+    } : {}),
     location: { "@type": "Place", name: "Aldea Kiryus", address: { "@type": "PostalAddress", addressLocality: "Burruyacú", addressRegion: "Tucumán", addressCountry: "AR" } },
     organizer: { "@type": "Organization", name: "Comunidad Kiryus", url: siteConfig.url },
-    offers: festivalTickets.map(({ name, price }) => ({ "@type": "Offer", name, price, priceCurrency: "ARS", url: festival.ticketUrl })),
     performer: [
       ...festivalPresenters.map(({ name, instagramUrl }) => ({ "@type": "Person", name, ...(instagramUrl ? { sameAs: instagramUrl } : {}) })),
       { "@type": "MusicGroup", name: festivalDuo.name, sameAs: festivalDuo.instagramUrl },
     ],
   };
+  if (past) return <><FestivalArchive /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(eventSchema).replace(/</g, "\\u003c") }} /></>;
   return <div className={styles.page} data-festival-page>
     <section className={styles.hero} aria-labelledby="festival-title"><div className={styles.wrap}>
       <div className={styles.heroTop}><Link href="/">Comunidad Kiryus / Argentina</Link><span>EVENTO · CUARTA EDICIÓN</span></div>

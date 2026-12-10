@@ -9,7 +9,7 @@ const subscribe = () => () => {};
 const clientSnapshot = () => true;
 const serverSnapshot = () => false;
 
-export function FestivalProgram() {
+export function FestivalProgram({ archived = false }: { archived?: boolean }) {
   const id = useId();
   const interactive = useSyncExternalStore(subscribe, clientSnapshot, serverSnapshot);
   const [selected, setSelected] = useState(0);
@@ -61,7 +61,7 @@ export function FestivalProgram() {
         <div className={styles.time}><Clock3 size={13} aria-hidden="true" /><time dateTime={`${day.isoDate}T${item.time}:00-03:00`}>{item.time}</time></div>
         <details className={styles.activity}>
           <summary><h4>{item.title}</h4><ChevronDown size={17} aria-hidden="true" /></summary>
-          <p>{item.description}</p>
+          <p>{archived && item.title === "Mural de la Nueva Humanidad" ? "El programa anunciaba una obra colectiva con la guía de un artista tucumano especializado en muralismo, cuyo nombre no figuraba en la convocatoria. La propuesta invitaba a crear una memoria del encuentro, sin requerir experiencia en pintura." : item.description}</p>
         </details>
       </li>)}</ol>
     </section>)}

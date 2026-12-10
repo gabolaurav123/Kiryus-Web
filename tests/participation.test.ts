@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   composeParticipationMessage,
   createInitialParticipation,
+  getParticipationToday,
   getParticipationWhatsappUrl,
   parseParticipationQuery,
   validateParticipation,
@@ -139,12 +140,13 @@ test("teléfono opcional admite formatos internacionales y normaliza separadores
 });
 
 test("fechas orientativas son opcionales, reales y ordenadas", () => {
+  const validateDates = (fields: ParticipationFields) => validateParticipation(fields, { now: new Date("2026-12-10T12:00:00Z") });
   assert.equal(
-    validateParticipation(validFields({ interest: "estadia" })).valid,
+    validateDates(validFields({ interest: "estadia" })).valid,
     true,
   );
   assert.equal(
-    validateParticipation(
+    validateDates(
       validFields({
         interest: "estadia",
         arrival: "2027-02-28",
@@ -154,12 +156,12 @@ test("fechas orientativas son opcionales, reales y ordenadas", () => {
     true,
   );
   assert.ok(
-    validateParticipation(
+    validateDates(
       validFields({ interest: "estadia", arrival: "2027-02-30" }),
     ).errors.arrival,
   );
   assert.ok(
-    validateParticipation(
+    validateDates(
       validFields({
         interest: "estadia",
         arrival: "2027-04-12",
@@ -168,11 +170,29 @@ test("fechas orientativas son opcionales, reales y ordenadas", () => {
     ).errors.departure,
   );
   assert.equal(
-    validateParticipation(
+    validateDates(
       validFields({ interest: "visita", arrival: "2027-04-12" }),
     ).values.arrival,
     "",
   );
+});
+
+test("las fechas de estadía se validan en el día local de la aldea", () => {
+  const now = new Date("2026-12-11T03:30:00Z");
+  assert.equal(getParticipationToday("argentina", now), "2026-12-11");
+  assert.equal(getParticipationToday("colombia", now), "2026-12-10");
+  const fields = validFields({ interest: "estadia", arrival: "2026-12-10", departure: "2026-12-11" });
+  assert.equal(validateParticipation(fields, { now }).valid, true);
+  assert.match(validateParticipation({ ...fields, village: "argentina" }, { now }).errors.arrival ?? "", /no puede estar en el pasado/);
+  assert.equal(validateParticipation({ ...fields, village: "argentina", arrival: "2026-12-11" }, { now }).valid, true);
+  assert.match(validateParticipation(validFields({ interest: "estadia", departure: "2026-12-09" }), { now }).errors.departure ?? "", /no puede estar en el pasado/);
+  assert.equal(validateParticipation(validFields({ interest: "estadia" }), { now }).valid, true);
+});
+
+test("un mensaje revisado conserva su formato aunque su fecha luego quede en el pasado", () => {
+  const fields = validFields({ interest: "estadia", arrival: "2000-01-01" });
+  assert.equal(validateParticipation(fields, { now: new Date("2026-12-10T12:00:00Z") }).valid, false);
+  assert.match(composeParticipationMessage(fields), /Llegada orientativa: 01\/01\/2000/);
 });
 
 test("mensaje conserva acentos y saltos de línea y omite datos vacíos", () => {

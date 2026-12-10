@@ -5,12 +5,15 @@ import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { basename, join, relative, resolve } from "node:path";
 import { once } from "node:events";
 
+// NEXT_PUBLIC_SITE_URL is compiled into the production build by Next.js. Use
+// the same origin as that build; overriding it only at runtime cannot change it.
+const origin = new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://preview.example.com").origin;
+assert.equal(new URL(origin).protocol, "https:", "La prueba del CRM requiere un build con NEXT_PUBLIC_SITE_URL HTTPS.");
 const storageRoot = resolve(".crm-data");
 await mkdir(storageRoot, { recursive: true });
 const directory = await mkdtemp(join(storageRoot, "integration-"));
 const port = 3102;
 const base = `http://127.0.0.1:${port}`;
-const origin = "https://preview.example.com";
 const password = randomBytes(32).toString("base64url");
 const salt = randomBytes(16).toString("hex");
 const passwordHash = `scrypt$16384$8$1$${salt}$${scryptSync(password, Buffer.from(salt, "hex"), 64, { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }).toString("hex")}`;
@@ -43,10 +46,23 @@ async function stop() {
 function request(path, method = "GET", data, options = {}) {
   return fetch(base + path, { method, redirect: "manual", headers: { ...(data !== undefined ? { "Content-Type": "application/json", Origin: origin } : {}), ...(cookie ? { Cookie: cookie } : {}), ...options.headers }, ...(data !== undefined ? { body: JSON.stringify(data) } : {}) });
 }
+async function assertBuildOrigin() {
+  // Read only the local server. The canonical URL identifies the origin baked
+  // into the build without making requests to the public website or its CRM.
+  const response = await request("/");
+  assert.equal(response.status, 200, "La portada local debe estar disponible antes de probar el CRM.");
+  const html = await response.text();
+  const canonicalTag = html.match(/<link\b[^>]*\brel=["']canonical["'][^>]*>/i)?.[0];
+  const canonicalUrl = canonicalTag?.match(/\bhref=["']([^"']+)["']/i)?.[1];
+  assert.ok(canonicalUrl, "No se encontró la URL canónica del build local.");
+  const buildOrigin = new URL(canonicalUrl).origin;
+  assert.equal(origin, buildOrigin, `El build usa ${buildOrigin}. Ejecutá la prueba con ese NEXT_PUBLIC_SITE_URL o reconstruí con ${origin}.`);
+}
 const fields = { interest: "voluntariado", village: "colombia", firstName: "María", lastName: "Muñoz", email: "consulta-qa@example.com", phone: "", message: "Quiero conocer las actividades de la comunidad.", arrival: "", departure: "", consent: true, website: "", idempotencyKey: randomUUID() };
 
 try {
   await start();
+  await assertBuildOrigin();
   assert.equal((await request("/api/admin/leads")).status, 401);
   assert.equal((await request("/api/admin/export.csv")).status, 401);
   assert.equal((await request("/admin")).status, 307);

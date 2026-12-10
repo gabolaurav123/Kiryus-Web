@@ -5,10 +5,11 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef } from "react";
 import { ArrowUpRight, CalendarDays, MapPin, X } from "lucide-react";
 import { festival } from "@/content/festival";
+import { festivalPhase } from "@/lib/festival-status";
 import styles from "./EventAnnouncement.module.css";
 
 function excludedPath(pathname: string) {
-  return pathname === "/evento" || pathname.startsWith("/evento/") || pathname === "/admin" || pathname.startsWith("/admin/");
+  return festivalPhase === "past" || pathname === "/evento" || pathname.startsWith("/evento/") || pathname === "/admin" || pathname.startsWith("/admin/");
 }
 
 export function EventAnnouncement() {

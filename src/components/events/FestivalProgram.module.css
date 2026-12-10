@@ -1,7 +1,7 @@
 .program { padding-top: 9px; }
 .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 24px; }
 .tabs[hidden] { display: none; }
-.tab { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 20px; border: 1px solid #bfc9b3; border-radius: 10px; background: #f6f6ec; color: #18372c; cursor: pointer; font: inherit; }
+.tab { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 15px 20px; border: 1px solid #bfc9b3; border-radius: 10px; background: #f6f6ec; color: #18372c; cursor: pointer; font: inherit; }
 .tab span { font-size: 15px; font-weight: 650; }
 .tab strong { font-size: 12px; letter-spacing: .07em; }
 .tab[aria-selected="true"] { background: #193e2f; border-color: #193e2f; color: #fff9e9; }

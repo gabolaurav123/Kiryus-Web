@@ -26,7 +26,7 @@
 .posterFooter span { font-size: 11px; letter-spacing: .08em; }
 .posterFooter strong { font-size: 31px; line-height: 1; font-weight: 550; letter-spacing: -.055em; }
 .copy { position: relative; padding: 43px 40px 31px; }
-.close { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 1px solid #d3d9ca; border-radius: 50%; background: transparent; color: #102d24; }
+.close { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid #d3d9ca; border-radius: 50%; background: transparent; color: #102d24; }
 .close:hover { background: #e4eadb; }
 .eyebrow { display: flex; align-items: center; gap: 9px; font-size: 11px; font-weight: 750; letter-spacing: .17em; }
 .eyebrow span { height: 6px; width: 6px; border-radius: 50%; background: #357255; }
@@ -39,7 +39,7 @@
 .description { margin-top: 19px; font-size: 13px; line-height: 1.7; color: #526457; }
 .cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; width: 100%; min-height: 49px; margin-top: 24px; padding: 12px 17px; border: 1px solid #102d24; border-radius: 10px; background: #102d24; color: #f5f4ec; font-size: 13px; font-weight: 750; }
 .cta:hover { background: #244d39; }
-.continue { display: block; margin: 12px auto 0; padding: 6px; min-height: 34px; border: 0; background: transparent; color: #526457; font-size: 11px; text-decoration: underline; text-underline-offset: 4px; }
+.continue { display: block; margin: 12px auto 0; padding: 6px; min-height: 44px; border: 0; background: transparent; color: #526457; font-size: 12px; text-decoration: underline; text-underline-offset: 4px; }
 .dialog :focus-visible { outline: 3px solid #357255; outline-offset: 4px; }
 .cta:focus-visible { outline-color: #357255; }
 @media (max-width: 620px) {
@@ -54,7 +54,7 @@
   .posterFooter strong { font-size: 27px; }
   .copy { padding: 25px 25px 21px; }
   .copy h2 { font-size: 32px; line-height: 1.04; margin-top: 15px; }
-  .close { top: 11px; right: 11px; width: 35px; height: 35px; }
+  .close { top: 11px; right: 11px; width: 44px; height: 44px; }
   .edition { font-size: 11px; margin-top: 12px; }
   .details { gap: 8px; margin-top: 16px; padding-top: 15px; }
   .description { margin-top: 15px; font-size: 12px; }

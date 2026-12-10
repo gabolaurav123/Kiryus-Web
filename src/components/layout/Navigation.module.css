@@ -31,7 +31,7 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  min-height: 42px;
+  min-height: 44px;
   padding: 10px 13px;
   border: 0;
   border-radius: 8px;
@@ -45,7 +45,7 @@
 .navLink svg { transition: transform .18s; }
 .chevronOpen { transform: rotate(180deg); }
 .participate {
-  min-height: 43px;
+  min-height: 46px;
   padding: 10px 18px;
   display: inline-flex;
   align-items: center;
@@ -81,7 +81,7 @@
 .dropdownLink:hover, .dropdownLink[aria-current] { background: #e5ebdc; }
 .dropdownLink strong { display: block; font-size: 14px; line-height: 1.5; font-weight: 750; }
 .dropdownLink small { display: block; margin-top: 3px; color: #56695e; font-size: 12px; line-height: 1.5; }
-.menuToggle { display: none; align-items: center; justify-content: center; width: 43px; height: 43px; border: 1px solid rgb(16 45 36 / 17%); border-radius: 8px; background: transparent; color: #102d24; }
+.menuToggle { display: none; align-items: center; justify-content: center; width: 46px; height: 46px; border: 1px solid rgb(16 45 36 / 17%); border-radius: 8px; background: transparent; color: #102d24; }
 .fallbackNav {
   display: flex;
   flex-wrap: wrap;
@@ -94,7 +94,7 @@
 .fallbackNav a {
   display: inline-flex;
   align-items: center;
-  min-height: 35px;
+  min-height: 44px;
   padding-block: 6px;
   color: #102d24;
   font-size: 13px;
@@ -111,12 +111,12 @@
 .mobileTop { display: flex; align-items: center; justify-content: space-between; padding: 23px 25px 18px; border-bottom: 1px solid rgb(244 245 238 / 15%); }
 .mobileTop > span { font-size: 21px; font-weight: 850; line-height: 1; letter-spacing: -.06em; }
 .mobileTopLabel { display: block; margin-top: 7px; font-size: 10px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: #c0cbbf; }
-.mobileClose { display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border: 1px solid rgb(244 245 238 / 23%); border-radius: 50%; background: transparent; color: #f4f5ee; }
+.mobileClose { display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; border: 1px solid rgb(244 245 238 / 23%); border-radius: 50%; background: transparent; color: #f4f5ee; }
 .mobileClose:hover { background: #d2f27a; color: #102d24; }
 .mobileNav { display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 22px 28px; padding: 25px; overflow-y: auto; overscroll-behavior: contain; }
 .mobileGroup:first-child { grid-column: 1 / -1; }
 .mobileGroup h2 { margin-bottom: 9px; font-family: inherit; font-size: 10px; font-weight: 650; line-height: 1.4; letter-spacing: .1em; text-transform: uppercase; color: #bbcab6; }
-.mobileGroup a { min-height: 41px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px; font-weight: 650; line-height: 1.35; color: #f4f5ee; }
+.mobileGroup a { min-height: 46px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px; font-weight: 650; line-height: 1.35; color: #f4f5ee; }
 .mobileGroup:first-child a { font-size: 20px; min-height: 45px; letter-spacing: -.03em; }
 .mobileGroup a svg { opacity: .55; }
 .mobileGroup a:hover, .mobileGroup a[aria-current] { color: #d2f27a; }
@@ -138,8 +138,8 @@
 .footerBrand > p { margin-top: 21px; color: #ccd7c8; font-size: 15px; font-weight: 500; line-height: 1.6; }
 .footerCta { display: inline-flex; align-items: center; gap: 18px; margin-top: 25px; color: #d2f27a; font-size: 13px; font-weight: 700; }
 .footerGroup h2 { margin: 3px 0 18px; font-family: inherit; font-size: 10px; font-weight: 600; line-height: 1.4; letter-spacing: .12em; text-transform: uppercase; color: #c1cdb9; }
-.footerGroup > a { display: flex; align-items: center; gap: 10px; width: fit-content; padding-block: 5px; font-size: 13px; font-weight: 550; line-height: 1.5; }
-.footerGroup .socialLink { min-height: 34px; gap: 9px; }
+.footerGroup > a { display: flex; align-items: center; gap: 10px; width: fit-content; min-height:44px; padding-block: 5px; font-size: 13px; font-weight: 550; line-height: 1.5; }
+.footerGroup .socialLink { min-height: 44px; gap: 9px; }
 .footerGroup a:hover, .footerCta:hover, .footerBottom a:hover { color: #d2f27a; }
 .footerGroup .footerVillage { display: block; padding-block: 5px 11px; }
 .footerVillage span { display: block; margin-top: 1px; color: #a7baab; font-size: 10px; font-weight: 450; }
@@ -151,7 +151,7 @@
 .footerBottom { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-block: 20px 25px; border-top: 1px solid rgb(244 245 238 / 17%); color: #bdcabb; font-size: 10px; line-height: 1.5; }
 .footerBottom p { font-size: inherit; line-height: inherit; }
 .footerBottom > div { display: flex; align-items: center; gap: 24px; }
-.footerBottom a { display: inline-flex; align-items: center; gap: 6px; }
+.footerBottom a { display: inline-flex; align-items: center; gap: 6px; min-height:44px; }
 .footer :focus-visible { outline-color: #d2f27a; }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 
@@ -171,7 +171,7 @@
   .desktopNav { display: none; }
   .menuToggle { display: inline-flex; }
   .headerActions { margin-left: auto; gap: 10px; }
-  .participate { min-height: 41px; font-size: 12px; padding-inline: 14px; gap: 12px; }
+  .participate { min-height: 46px; font-size: 12px; padding-inline: 14px; gap: 12px; }
   .footerTop { gap: 32px; padding-block: 47px 38px; }
   .footerBrand { grid-template-columns: 1fr 1fr; gap: 22px; }
   .footerBrand > p { justify-self: end; font-size: 13px; }
@@ -184,7 +184,7 @@
   .brandImage { width: 98px; }
   .headerActions { gap: 8px; }
   .participate { padding-inline: 12px; gap: 8px; }
-  .menuToggle { width: 41px; height: 41px; }
+  .menuToggle { width: 46px; height: 46px; }
   .mobileTop { padding: 20px; }
   .mobileNav { padding: 23px 20px; gap: 20px; }
   .mobileBottom { padding: 18px 20px 21px; }
@@ -198,7 +198,7 @@
   .footerCta { margin-top: 20px; }
   .footerWordmark { font-size: 60px; }
   .footerGroup h2 { margin-bottom: 13px; }
-  .footerGroup > a { min-height: 33px; font-size: 13px; }
+  .footerGroup > a { min-height: 44px; font-size: 13px; }
   .footerGroup:last-child { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 24px; }
   .footerGroup:last-child h2 { width: 100%; margin-bottom: 7px; }
   .footerBottom { flex-wrap: wrap; gap: 10px; padding-block: 21px 25px; }

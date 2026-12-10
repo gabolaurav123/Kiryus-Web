@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
 import { festival } from "@/content/festival";
+import { festivalPhase } from "@/lib/festival-status";
 import { herbalBook } from "@/content/botiquin-herbal";
 import styles from "./Navigation.module.css";
 
@@ -20,12 +21,13 @@ const communityLinks: Destination[] = [
   { href: "/nosotros", label: "Nuestra historia", detail: "Las raíces de Kiryus" },
   { href: "/red", label: "La red", detail: "Personas que nos conectan" },
   { href: "/legado/espana", label: "Legado de España", detail: "Una parte de nuestra historia" },
+  { href: "/evento", label: "TuConexión 2026", detail: festivalPhase === "past" ? "Archivo de la edición 2026" : festival.shortDateLabel },
 ];
 const exploreLinks: Destination[] = [
   { href: "/", label: "Inicio" },
   { href: herbalBook.sectionHref, label: "E-book · Botiquín Herbal" },
   { href: "/regeneracion", label: "Regeneración" },
-  { href: "/blog", label: "Blog" },
+  { href: "/blog", label: "Cuaderno y recursos" },
   { href: "/contacto", label: "Contacto" },
   { href: "/involucrate", label: "Participar" },
 ];
@@ -143,11 +145,11 @@ export function Header() {
           <Dropdown label="Aldeas" items={villageLinks} id="villages-menu" pathname={pathname} />
           <Dropdown label="Comunidad" items={desktopCommunityLinks} id="community-menu" pathname={pathname} />
           <Link className={styles.navLink} href="/regeneracion" aria-current={pathname === "/regeneracion" ? "page" : undefined}>Regeneración</Link>
-          <Link className={styles.navLink} href="/blog" aria-current={pathname === "/blog" ? "page" : pathname.startsWith("/blog/") ? "location" : undefined}>Blog</Link>
+          <Link className={styles.navLink} href="/blog" aria-current={pathname === "/blog" ? "page" : pathname.startsWith("/blog/") ? "location" : undefined}>Cuaderno</Link>
           <Link className={styles.navLink} href={herbalBook.sectionHref}>E-book</Link>
         </nav>
         <div className={styles.headerActions}>
-          <Link className={`${styles.participate} ${styles.eventCta}`} href="/evento" aria-current={pathname === "/evento" ? "page" : undefined}><span className={styles.eventDot} aria-hidden="true" />Evento<ArrowUpRight size={17} aria-hidden="true" /></Link>
+          <Link className={styles.participate} href="/involucrate" aria-current={pathname === "/involucrate" ? "page" : undefined}>Participar<ArrowUpRight size={17} aria-hidden="true" /></Link>
           <button ref={menuButton} className={styles.menuToggle} type="button" aria-label="Abrir menú" aria-expanded={menuOpen} aria-controls="mobile-navigation" onClick={() => setMenuOpen(true)}><Menu size={23} aria-hidden="true" /></button>
         </div>
       </div>
@@ -181,7 +183,7 @@ export function Header() {
               {group.items.map((item) => <Link href={item.href} key={item.href} aria-current={pathname === item.href ? "page" : undefined} onClick={closeMobile}>{item.label}<ArrowUpRight size={15} aria-hidden="true" /></Link>)}
             </div>)}
           </nav>
-          <div className={styles.mobileBottom}><Link className={styles.mobileCta} href="/evento" onClick={closeMobile}><span><span className={styles.eventDot} aria-hidden="true" />Ver evento TuConexión 2026</span><ArrowUpRight size={19} aria-hidden="true" /></Link><p>{festival.shortDateLabel} · Tucumán</p></div>
+          <div className={styles.mobileBottom}><Link className={styles.mobileCta} href="/involucrate" onClick={closeMobile}><span>Encuentra tu forma de participar</span><ArrowUpRight size={19} aria-hidden="true" /></Link><p>Argentina · Colombia · Una conversación para empezar.</p></div>
         </div>
       </dialog>
     </header>
