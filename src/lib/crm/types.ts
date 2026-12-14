@@ -25,7 +25,7 @@ export type LeadList = {
   pageSize: number;
   stats: LeadStats;
 };
-export type TeamRole = "admin" | "editor";
+export type TeamRole = "admin" | "editor" | "sales";
 export type TeamUser = {
   id: string;
   name: string;

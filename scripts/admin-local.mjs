@@ -92,6 +92,7 @@ async function main() {
     cwd: root, stdio: "inherit",
     env: {
       ...process.env, NODE_ENV: "development", NEXT_PUBLIC_SITE_URL: origin, SITE_INDEXABLE: "false",
+      DATABASE_URL: "", CRM_ADMIN_PASSWORD: "", SESSION_SECRET: "", WHATSAPP_BRIDGE_PORT: "", WHATSAPP_BRIDGE_TOKEN: "",
       CRM_ADMIN_EMAIL: owner.email, CRM_ADMIN_PASSWORD_HASH: owner.passwordHash, CRM_DATA_DIR: directory,
       CRM_LEADS_ENABLED: "false", CRM_TRUST_PROXY_HEADERS: "false",
     },

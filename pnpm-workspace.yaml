@@ -1,5 +1,7 @@
 allowBuilds:
+  '@whiskeysockets/baileys': true
   esbuild: true
+  protobufjs: false
   unrs-resolver: true
 minimumReleaseAgeExclude:
   - framer-motion@13.5.0

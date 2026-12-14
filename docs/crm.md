@@ -1,65 +1,70 @@
 # Panel del equipo y consultas
 
-El acceso del equipo está en `/admin`. En **Usuarios** un administrador puede crear cuentas, cambiar el rol, restablecer contraseñas y desactivar accesos. El usuario propietario se gestiona desde el alojamiento. En **Contenido** los administradores y editores pueden seleccionar una página, guardar un borrador, revisarlo y publicarlo. Las revisiones permiten recuperar una publicación anterior como borrador. Los cambios publicados se leen del almacenamiento persistente y no requieren otro despliegue.
+El panel de Kiryus se abre en [www.comunidadkiryus.org/admin](https://www.comunidadkiryus.org/admin). En **Equipo y vendedores**, el administrador crea cuentas individuales, cambia roles, restablece contraseñas y desactiva accesos. La cuenta principal se configura desde Seenode. El correo funciona como identificador de acceso. Crear una cuenta en el panel no crea un buzón de correo.
 
-Las cuentas de equipo son distintas de los visitantes que consultan por WhatsApp. La recepción de consultas en el CRM requiere habilitar expresamente `CRM_LEADS_ENABLED=true`. Con el valor predeterminado `false`, el formulario público prepara el mensaje de WhatsApp y el panel se usa para administrar usuarios y contenido.
+| Área | Administración | Edición | Ventas |
+| --- | --- | --- | --- |
+| Resumen | Sí | Sí | Sí |
+| Editar páginas, publicaciones y eventos | Editar y publicar | Editar y publicar | Sin acceso |
+| Inventario | Gestionar | Gestionar | Consultar fichas comerciales publicadas |
+| Ventas y compradores | Registrar, revisar y anular ventas | Sin acceso | Registrar ventas y consultar las propias |
+| Leads y seguimiento, cuando está activado | Leer, actualizar, exportar y eliminar | Sin acceso | Leer, actualizar y dejar notas |
+| Equipo, visitantes y WhatsApp por QR | Gestionar | Sin acceso | Sin acceso |
 
-El CRM registra solo consultas enviadas desde el formulario con consentimiento explícito. El visitante puede revisar su consulta antes de enviarla y, después, abrir WhatsApp si lo desea. No se envían mensajes, correos ni notificaciones automáticamente.
+## Configuración en Seenode
 
-## Activación y almacenamiento
+Configurar las variables en **Kiryus-Web → Entornos**. Marcar como secretos la conexión, las credenciales y la clave de cifrado. Evitar compartir capturas con valores visibles.
 
-El backend usa `node:sqlite` de Node 24, sin servicio externo ni dependencia nativa adicional. SQLite se ejecuta en WAL, `synchronous=FULL`, consultas parametrizadas y una sola réplica del servidor. La documentación oficial presenta las API como síncronas y SQLite como release candidate en versiones recientes de Node 24: [SQLite](https://nodejs.org/download/release/latest-v24.x/docs/api/sqlite.html). Este diseño sirve para el tráfico inicial; requiere revisar arquitectura y capacidad antes de aumentar réplicas o volumen significativo.
+| Variable | Uso |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | `https://www.comunidadkiryus.org` en producción. La URL debe coincidir con el origen del navegador. |
+| `DATABASE_URL` | URL completa de la base PostgreSQL existente del Gimnasio del Cerebro. Kiryus crea y usa su propio esquema `kiryus`. |
+| `CRM_ADMIN_EMAIL` | Dirección de la cuenta principal. Debe ser distinta de los correos del resto del equipo. |
+| `CRM_ADMIN_PASSWORD` | Contraseña inicial de 10 a 256 caracteres. Tiene prioridad sobre el hash. Reemplazar el valor temporal por una clave larga y exclusiva. |
+| `CRM_ADMIN_PASSWORD_HASH` | Alternativa a la contraseña directa. Generar con `node scripts/hash-crm-password.mjs` y retirar `CRM_ADMIN_PASSWORD` para usarla. |
+| `SESSION_SECRET` | Clave aleatoria, estable y exclusiva de Kiryus de al menos 32 caracteres para cifrar WhatsApp. |
+| `CRM_LEADS_ENABLED` | `true` habilita el formulario del CRM y su seguimiento. Con `false`, las consultas públicas se preparan para WhatsApp. |
+| `CRM_TRUST_PROXY_HEADERS` | Mantener en `false` salvo que el proxy sobrescriba siempre la cabecera `X-Forwarded-For` enviada por el cliente. |
 
-La producción solo se activa cuando están presentes todas estas variables:
+Al rotar la contraseña principal, guardar el nuevo secreto en Seenode y reiniciar el servicio. Las sesiones de esa cuenta se invalidan al sincronizar la nueva credencial. La contraseña temporal no caduca por sí misma. El generador de hash solicita una contraseña oculta de 14 a 256 caracteres y usa scrypt con una sal aleatoria. Las contraseñas del resto del equipo también requieren entre 14 y 256 caracteres.
 
-```dotenv
-CRM_DATA_DIR=/ruta/absoluta/del/volumen/persistente
-CRM_ADMIN_EMAIL=correo-del-responsable@example.org
-CRM_ADMIN_PASSWORD_HASH=scrypt$16384$8$1$...
-NEXT_PUBLIC_SITE_URL=https://www.comunidadkiryus.org
-CRM_LEADS_ENABLED=false
-```
+PostgreSQL tiene prioridad sobre SQLite. La conexión remota solicita TLS. El usuario de base necesita permisos para crear el esquema o acceso a un esquema `kiryus` ya preparado, con permisos de uso y creación de objetos. Las tablas se inicializan bajo demanda. El esquema separa los nombres de las tablas. Los permisos reales dependen del rol PostgreSQL y conviene restringirlos a Kiryus. La aplicación no migra datos anteriores de SQLite ni intenta escribir en SQLite si PostgreSQL falla.
 
-`CRM_DATA_DIR` debe estar en un volumen persistente del hosting, fuera de la carpeta pública y del código, conservarse al reiniciar y desplegar y ser accesible únicamente al proceso. No apuntar a `/tmp`, al filesystem efímero del contenedor ni al repositorio. La aplicación exige una ruta absoluta y no usa una alternativa efímera en producción; el operador debe verificar que la ruta corresponda al volumen real. En desarrollo, con credenciales configuradas, la ruta por defecto es `.crm-data/` (debe estar excluida de Git).
+## Contenido y ventas
 
-Si falta la configuración, las API devuelven `503`, no guardan datos y la web conserva el contacto por WhatsApp. Crear el volumen puede generar un coste adicional: no activar mientras no esté autorizado y verificado su importe. No publicar una base de datos, copias, variables privadas ni credenciales en GitHub.
+- En **Editar páginas**, guardar un borrador y revisarlo sobre la página real. Publicar aplica los cambios directamente. El historial permite recuperar una versión anterior como borrador. Si se detecta una edición simultánea, actualizar la vista antes de intentar guardar otra vez.
+- En **Publicaciones**, **Eventos** e **Inventario**, gestionar artículos, secciones de inicio, productos, e-books, planes, cursos, talleres y eventos. Las fichas pasan por borrador, publicado, oculto o papelera. Para publicar un evento se necesita una fecha. Revisar la moneda y el destino HTTPS de cada enlace.
+- En **Ventas**, registrar manualmente una operación ya confirmada, con comprador, contacto y cantidad. El sistema calcula el importe según la ficha y descuenta las existencias cuando hay una cantidad definida. Administración puede anular ventas y restituir unidades. **Compradores** agrupa los contactos de las ventas visibles para esa cuenta.
+- Catálogo, ventas, compradores, estadísticas de visitantes y WhatsApp por QR requieren PostgreSQL. Las operaciones de Hotmart y Fanz se gestionan por separado. El panel no cobra, confirma pagos ni importa automáticamente operaciones externas.
 
-Genera el hash desde una terminal local interactiva:
+## Consultas y visitas
 
-```sh
-node scripts/hash-crm-password.mjs
-```
+El formulario solo crea una consulta si está habilitado y la persona acepta guardar sus datos para el seguimiento. El enlace a WhatsApp prepara un mensaje que el visitante debe enviar. No se envían respuestas automáticas. Las notas internas admiten hasta 8000 caracteres. La lista admite búsquedas por nombre, correo, teléfono y mensaje, filtros de estado, aldea e interés y páginas de 25 consultas.
 
-El script pide una contraseña oculta de 14 a 256 caracteres y muestra solo el hash con salt aleatorio. Introducir ese hash como variable privada del hosting; conservar la contraseña en el gestor de contraseñas del responsable. No pasar contraseñas como argumentos ni guardar texto plano en el repositorio. El algoritmo usa scrypt N=16384, r=8, p=1 y comparación de longitud fija: [Node Crypto](https://nodejs.org/download/release/latest-v24.x/docs/api/crypto.html).
+**Visitantes** agrupa navegadores que aceptaron la medición. Cuenta visitantes, sesiones, páginas vistas y visitantes recurrentes. El directorio permite revisar recorridos de 7, 14, 30 o 90 días. La sesión se renueva tras 30 minutos de inactividad. Una persona con varios dispositivos puede contar varias veces. El panel excluye visitas del equipo con sesión activa, bots reconocidos y señales DNT o GPC.
 
-## Seguridad y uso
+El sitio usa una cookie aleatoria y almacenamiento local. PostgreSQL conserva un identificador derivado, rutas públicas sin parámetros, hora, dispositivo, dominio de origen y ubicación aproximada cuando está disponible. La base local de [DB-IP Country Lite](https://db-ip.com/) permite estimar el país sin guardar la IP en la tabla de visitas. Al aceptar las estadísticas y enviar una consulta, se marca que hubo contacto sin copiar el mensaje al directorio. La elección se puede modificar desde Privacidad. El proceso elimina registros de más de 90 días al usar el módulo, con una comprobación por hora como máximo.
 
-- Una cuenta propietaria configurada por entorno y cuentas de equipo creadas desde el panel. El rol de edición no permite gestionar usuarios ni acceder a consultas personales.
-- Sesión aleatoria de 256 bits guardada como hash SHA-256, caduca en ocho horas, cookie `HttpOnly`, `SameSite=Strict`, `Secure` en producción. Cambiar correo o hash de contraseña invalida las sesiones existentes. Cerrar sesión elimina su registro.
-- `/api/admin/*` exige sesión incluso si se conoce un ID; `POST`, `PATCH` y `DELETE` exigen el `Origin` público exacto. No se habilita CORS. Las respuestas son privadas, `no-store` y `noindex`.
-- El formulario público valida de nuevo todos los datos en el servidor, limita tamaño y tipo JSON, exige consentimiento, descarta el honeypot y utiliza una clave UUID v4 para impedir duplicados en reintentos. La misma clave con otro contenido devuelve conflicto.
-- Los límites de frecuencia se guardan en SQLite. Hay límites globales, de red y de correo, incluidos los intentos de acceso. Las claves de límite son HMAC con salt interno y no guardan direcciones IP ni correos en texto plano.
-- Por defecto se ignoran los encabezados de IP de proxy: toda la web comparte un límite de red conservador de 30 intentos de consulta/hora y cinco intentos de inicio de sesión/15 minutos. Los envíos inválidos también consumen el límite. Solo establecer `CRM_TRUST_PROXY_HEADERS=true` cuando el proveedor haya confirmado que sobrescribe `X-Forwarded-For` recibido del cliente. Con esa opción el límite es de 12 intentos de consulta/hora y cinco intentos de acceso/15 minutos por IP; el global y el de correo siguen activos frente a intentos de evasión. Los reintentos idénticos de una consulta ya guardada no consumen el límite de correo, pero siguen sujetos al control global y de red.
-- La exportación CSV solo existe en el panel autenticado, incluye los filtros y neutraliza prefijos de fórmulas, comillas y saltos de línea. Tiene un máximo de 10000 consultas por exportación. Un CSV exportado contiene datos personales y requiere el mismo cuidado que la base de datos.
-- Las notas son internas y de texto plano, hasta 8000 caracteres. Estados: `nuevo`, `contactado`, `en_conversacion`, `cerrado`. La búsqueda incluye nombre, apellido, correo, teléfono y mensaje; la lista pagina en grupos de 25.
+## Vincular WhatsApp y responder
 
-## API
+1. Arrancar una sola réplica con `node scripts/start.mjs`. El proceso lee `DATABASE_URL` y `SESSION_SECRET` del entorno antes de arrancar Next. Una ejecución directa de Next omite el puente de WhatsApp.
+2. Abrir **WhatsApp → Vincular WhatsApp** con una cuenta administradora. En el teléfono de la comunidad abrir **Dispositivos vinculados → Vincular un dispositivo** y escanear el QR. Si vence, renovar el código. Tratar el QR como una credencial.
+3. Comprobar el estado conectado y el número vinculado. Solo se registran los textos y pies de archivo de nuevos mensajes individuales recibidos. El panel permite responder manualmente en conversaciones existentes. Muestra hasta 100 mensajes por conversación en una ventana de 90 días. No importa el historial anterior, grupos ni archivos adjuntos.
+4. Para retirar la vinculación, usar **Desvincular** y comprobar los dispositivos vinculados en el teléfono. Esto elimina las claves locales de conexión. Los mensajes existentes siguen su ciclo de conservación. El puente elimina los mensajes de más de 90 días al arrancar.
 
-`POST /api/leads`: campos de participación más `consent:true`, `website:""` y `idempotencyKey:crypto.randomUUID()`. Responde `201` con `{id,createdAt,replayed:false}`, o `200` con `replayed:true` para un reintento idéntico. Validación `400` con `{error,errors}`; conflicto `409`; límite `429`; configuración o persistencia no disponible `503`. El honeypot ocupado recibe `202` genérico sin registrar una consulta.
+La integración usa Baileys y depende de WhatsApp Web. Las credenciales, claves de sesión y contenido de los mensajes se cifran con AES-256-GCM. Los metadatos de cuenta, identificadores y fechas permanecen en la base de datos. Mantener el secreto de cifrado fuera del repositorio y respaldarlo por separado. Cambiarlo sin migrar los datos cifrados impide leerlos. Los valores `WHATSAPP_BRIDGE_PORT` y `WHATSAPP_BRIDGE_TOKEN` los genera el proceso de arranque para comunicarse localmente. No publicar ese puerto ni fijar esos valores en Seenode.
 
-`POST /api/admin/login` recibe `{email,password}`. `POST /api/admin/logout` cierra la sesión y `GET /api/admin/session` devuelve la identidad, el rol y la caducidad. `/api/admin/users` gestiona cuentas y `/api/admin/content` gestiona páginas. Cada escritura editorial comprueba la versión para proteger los cambios de otros miembros del equipo.
+## Acceso y límites
 
-Con la recepción de consultas habilitada, `GET /api/admin/leads` admite `q`, `status`, `village`, `interest` y `page`. Devuelve `{leads,total,page,pageSize,stats}` con estadísticas globales. `GET /api/admin/leads/:id` devuelve `{lead}`. `PATCH` admite `{status,notes}` y `DELETE` elimina la consulta de la base activa. `GET /api/admin/export.csv` exporta los filtros actuales. Estas operaciones requieren una cuenta administradora.
+Las sesiones caducan en ocho horas. Las cookies son `HttpOnly`, `SameSite=Strict` y `Secure` en producción. Para escribir en el panel se valida el origen exacto y se comprueban los permisos en el servidor. Cambiar el rol, contraseña, correo o estado de una cuenta revoca sus sesiones.
+
+En 15 minutos se admiten 30 intentos de acceso globales y cinco por correo. El formulario admite hasta 200 intentos por hora, 30 por red compartida y tres por correo. Con cabeceras de proxy verificadas se aplican cinco intentos de acceso por IP cada 15 minutos y 12 intentos de consulta por IP y hora. Los límites se guardan en el almacén seleccionado. La exportación CSV aplica filtros, neutraliza fórmulas y se limita a 10 000 consultas. Proteger los CSV como cualquier otra copia de datos personales.
 
 ## Operación y conservación
 
-Antes de activar: probar consentimiento, envío, reintento, acceso privado y exportación con consultas de prueba; eliminar esas consultas; reiniciar y desplegar para verificar la persistencia del volumen. Confirmar que los endpoints privados no son accesibles sin sesión. No registrar payloads ni contraseñas en los logs.
+Respaldar el esquema `kiryus` y probar la restauración en una base aislada. Revisar la retención de consultas, ventas, mensajes, exportaciones y copias del proveedor con el responsable del sitio. La eliminación de una fila activa no modifica las copias anteriores. No registrar contraseñas, datos de contacto, QR ni mensajes en logs o incidencias.
 
-El responsable debe decidir y comunicar un plazo de conservación de consultas, revisar las consultas cerradas y atender solicitudes de eliminación. La eliminación retira la fila de la base activa (`secure_delete=ON`); las copias anteriores, WAL y backups requieren su propio ciclo de conservación. El código no promete una eliminación forense ni gestiona automáticamente las copias del proveedor.
-
-Mantener backups cifrados con acceso limitado. Para copiar SQLite activa usar su API de backup o detener temporalmente la aplicación y copiar la base junto a sus archivos `-wal` y `-shm`, nunca solo el archivo principal mientras sigue escribiendo. Probar una restauración antes de confiar en el procedimiento. Los backups son responsabilidad del operador; este despliegue no agrega servicios de backup de pago sin autorización.
-
-Las pruebas en `tests/crm.test.ts` verifican persistencia entre conexiones, consentimiento, idempotencia, filtros, cambio de estado, notas, eliminación, CSV, scrypt, sesiones, rotación, límites persistentes, control de origen y límites JSON. Usan bases temporales aisladas y no datos reales.
+Probar cambios con datos ficticios y una base de pruebas independiente. `pnpm test:crm` comprueba el servidor de producción en bucle local con SQLite temporal, credenciales efímeras y reinicio. El build y la prueba necesitan el mismo `NEXT_PUBLIC_SITE_URL` HTTPS. Consultar [despliegue y verificación](deployment.md) para revisar el servicio.
 
 ## Abrir el panel en esta computadora
 
@@ -68,3 +73,5 @@ Desde la carpeta del proyecto, con Node.js 24 y las dependencias instaladas, eje
 Cuando Next esté listo, abrí [el panel local](http://127.0.0.1:3006/admin) e iniciá sesión. Podés gestionar el equipo, guardar borradores y publicar en esa copia local. Las consultas públicas siguen por WhatsApp. Para salir, presioná Ctrl+C. Al ejecutar el mismo comando otro día, encontrarás la misma cuenta y los mismos datos.
 
 La cuenta (correo y hash de la contraseña) y las bases SQLite se guardan en `.kiryus/panel-local` dentro de tu carpeta de usuario, fuera del repositorio. Con el servidor detenido, copiá esa carpeta completa para respaldar tu trabajo. Si el puerto está ocupado, usá `pnpm admin:local --port 3010` y abrí la dirección que imprima la terminal.
+
+El lanzador local fuerza SQLite y desactiva el almacenamiento de consultas, las conexiones de WhatsApp y las credenciales de producción. Con `pnpm dev`, si se configuran credenciales sin `DATABASE_URL`, se usa `.crm-data/` o el directorio absoluto indicado por `CRM_DATA_DIR`. Respaldar SQLite con la aplicación detenida, incluyendo archivos WAL y SHM. Para revisar el panel completo, usar PostgreSQL de prueba, un origen HTTPS de prueba y secretos independientes.

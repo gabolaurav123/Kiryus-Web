@@ -64,8 +64,8 @@ export function TeamManager({ currentId }: { currentId: string }) {
         <fieldset className={s.fields} disabled={busy}>
           <label>Nombre<input name="name" autoComplete="off" maxLength={100} required defaultValue={existing?.name}/></label>
           <label>Correo electrónico<input name="email" type="email" autoComplete="off" maxLength={254} required defaultValue={existing?.email}/></label>
-          <label>Rol<select name="role" defaultValue={existing?.role || "editor"} disabled={self}><option value="editor">Editor</option><option value="admin">Administrador</option></select>
-            <small>El editor administra contenido. El administrador también gestiona las cuentas y las consultas habilitadas.</small>
+          <label>Rol<select name="role" defaultValue={existing?.role || "editor"} disabled={self}><option value="editor">Editor</option><option value="sales">Ventas y seguimiento</option><option value="admin">Administrador</option></select>
+            <small>Edición gestiona la web. Ventas atiende consultas y registra operaciones. Administración controla todos los accesos.</small>
           </label>
           {existing && <label>Acceso<select name="active" disabled={self} defaultValue={String(existing.active)}><option value="true">Activo</option><option value="false">Desactivado</option></select><small>Desactivar la cuenta cierra sus sesiones.</small></label>}
           <label>{existing ? "Nueva contraseña (opcional)" : "Contraseña inicial"}<input type="password" name="password" minLength={14} maxLength={256} autoComplete="new-password" required={!existing}/>
@@ -83,7 +83,7 @@ export function TeamManager({ currentId }: { currentId: string }) {
       {!result && !error && <p className={s.hint}>Cargando cuentas…</p>}
       {result && <p className={s.hint} role="status">{visible.length === 1 ? "1 cuenta" : visible.length + " cuentas"}</p>}
       <ul className={s.plainList}>{visible.map(user => <li key={user.id}>
-        <div><strong>{user.name} {user.id === currentId && <span className={s.tag}>Tu cuenta</span>}</strong><small>{user.email}</small><small>{user.role === "admin" ? "Administrador" : "Editor"} · {user.active ? "Activo" : "Desactivado"}</small></div>
+        <div><strong>{user.name} {user.id === currentId && <span className={s.tag}>Tu cuenta</span>}</strong><small>{user.email}</small><small>{user.role === "admin" ? "Administrador" : user.role === "sales" ? "Ventas" : "Editor"} · {user.active ? "Activo" : "Desactivado"}</small></div>
         {user.bootstrap ? <span className={s.hint}>Cuenta principal</span> : <button className={s.secondary} disabled={!!editing} onClick={() => open(user)} aria-label={`Editar a ${user.name}`}><UserRoundCog size={16}/>Editar</button>}
       </li>)}</ul>
     </section>

@@ -32,7 +32,7 @@ function dateLabel(value: string) {
   return new Intl.DateTimeFormat("es", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(value));
 }
 
-export function CrmDashboard() {
+export function CrmDashboard({ admin }: { admin: boolean }) {
   const router = useRouter();
   const [draftFilters, setDraftFilters] = useState<Filters>(emptyFilters);
   const [filters, setFilters] = useState<Filters>(emptyFilters);
@@ -139,7 +139,7 @@ export function CrmDashboard() {
             <label>Interés<select value={draftFilters.interest} onChange={(event) => setDraftFilters({ ...draftFilters, interest: event.target.value })}><option value="">Todos los intereses</option>{participationInterests.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
             <button className={styles.primary} type="submit"><Search size={16} aria-hidden="true" /> Aplicar filtros</button>
           </form>
-          <div className={styles.listActions}><p aria-live="polite">{loading ? "Cargando consultas…" : `${data?.total ?? 0} ${(data?.total ?? 0) === 1 ? "consulta" : "consultas"}`}</p><a className={styles.textButton} href={`/api/admin/export.csv?${queryFor(filters)}`}><ArrowDownToLine size={16} aria-hidden="true" /> Exportar CSV</a></div>
+          <div className={styles.listActions}><p aria-live="polite">{loading ? "Cargando consultas…" : `${data?.total ?? 0} ${(data?.total ?? 0) === 1 ? "consulta" : "consultas"}`}</p>{admin && <a className={styles.textButton} href={`/api/admin/export.csv?${queryFor(filters)}`}><ArrowDownToLine size={16} aria-hidden="true" /> Exportar CSV</a>}</div>
           {error && <p className={styles.error} role="alert">{error}</p>}
           {!loading && data?.leads.length === 0 && <div className={styles.empty}><Mail size={28} aria-hidden="true" /><h3>{data.stats.total ? "Ninguna consulta coincide." : "La primera conversación está por llegar."}</h3><p>{data.stats.total ? "Prueba otros filtros o una búsqueda diferente." : "Las personas aparecerán aquí cuando envíen el formulario de participación."}</p></div>}
           <ul className={styles.leadList} aria-label="Lista de consultas" aria-busy={loading}>
@@ -156,7 +156,7 @@ export function CrmDashboard() {
             <div className={styles.message}><h3>Lo que nos cuenta</h3><p>{selected.message}</p></div>
             <form className={styles.followup} onSubmit={save}><label>Estado de seguimiento<select disabled={saving} value={status} onChange={(event) => setStatus(event.target.value as LeadStatus)}>{statuses.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label><label>Notas internas<textarea disabled={saving} rows={5} maxLength={5000} placeholder="Acuerdos, preguntas y próximos pasos…" value={notes} onChange={(event) => setNotes(event.target.value)} /></label><p className={styles.small}>Solo el equipo administrativo puede ver estas notas.</p><button className={styles.primary} type="submit" disabled={saving}><Check size={17} aria-hidden="true" />{saving ? "Guardando…" : "Guardar seguimiento"}</button></form>
             <p className={styles.feedback} role="status">{feedback}</p>
-            <div className={styles.danger}>{deleteConfirmation ? <><p>Se borrarán permanentemente esta consulta y sus notas. Esta acción no se puede deshacer.</p><div className={styles.dangerActions}><button className={styles.destructive} onClick={() => void remove()} disabled={saving}>Eliminar definitivamente</button><button className={styles.secondary} onClick={() => setDeleteConfirmation(false)}>Cancelar</button></div></> : <button className={styles.textButton} disabled={saving} onClick={() => setDeleteConfirmation(true)}><Trash2 size={15} aria-hidden="true" /> Eliminar consulta</button>}</div>
+            {admin && <div className={styles.danger}>{deleteConfirmation ? <><p>Se borrarán permanentemente esta consulta y sus notas. Esta acción no se puede deshacer.</p><div className={styles.dangerActions}><button className={styles.destructive} onClick={() => void remove()} disabled={saving}>Eliminar definitivamente</button><button className={styles.secondary} onClick={() => setDeleteConfirmation(false)}>Cancelar</button></div></> : <button className={styles.textButton} disabled={saving} onClick={() => setDeleteConfirmation(true)}><Trash2 size={15} aria-hidden="true" /> Eliminar consulta</button>}</div>}
           </> : <div className={styles.detailEmpty}><div className={styles.icon}><Mail size={26} aria-hidden="true" /></div><h2>Una conversación a la vez.</h2><p>Selecciona una consulta para conocer a la persona, anotar lo conversado y actualizar su seguimiento.</p>{feedback && <p role="status">{feedback}</p>}</div>}
         </aside>
       </div>

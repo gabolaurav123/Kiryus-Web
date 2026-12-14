@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { VisitPreference } from "@/components/VisitTracker";
 import { pageMetadata } from "@/lib/metadata";
 import { directWhatsapp } from "@/lib/config";
 import { isCrmConfigured } from "@/lib/crm/server";
@@ -25,7 +26,7 @@ export default function PrivacyPage() {
         </p>
       </section>
       <article className="prose legal-page container">
-        <p>Última actualización: 1 de octubre de 2026.</p>
+        <p>Última actualización el 14 de diciembre de 2026.</p>
         <h2>Qué ocurre con el formulario</h2>
         <p>
           {crmEnabled ? "El formulario prepara una consulta para que puedas revisarla. Al aceptar el tratamiento para contacto y elegir Enviar consulta a Kiryus, se guardan tus datos y tu mensaje en el sistema privado de seguimiento de la comunidad. El equipo administrativo podrá revisarlos, anotar el seguimiento y responderte. Esto no crea una reserva ni confirma disponibilidad." : "El formulario prepara un mensaje en tu navegador. Mientras el sistema de recepción no esté activado, no lo envía a un servidor de Kiryus ni crea una reserva. Los datos permanecen en la página mientras preparas la consulta y no se guardan en una base de datos ni en el almacenamiento persistente de tu navegador."}
@@ -47,6 +48,9 @@ export default function PrivacyPage() {
           Evita incluir información sensible que no sea necesaria para la
           consulta. Puedes modificar el mensaje antes de enviarlo.
         </p>
+        <h2>Conversaciones y compras</h2>
+        <p>Cuando la comunidad vincula su WhatsApp al panel, el equipo de administración puede leer y responder los mensajes de texto individuales. La bandeja muestra hasta 100 mensajes recientes por conversación y depura los mensajes de más de 90 días al reiniciar el servicio.</p>
+        <p>Para gestionar una compra, el equipo comercial puede registrar tu nombre, correo o teléfono, producto, cantidad, importe y fecha. Los pagos en plataformas externas se procesan allí. No envíes contraseñas ni datos de tu tarjeta por el formulario o el chat.</p>
         <h2>Canales externos</h2>
         <p>
           WhatsApp, Instagram, TikTok y los mapas tienen sus propias condiciones
@@ -56,14 +60,14 @@ export default function PrivacyPage() {
         </p>
         <h2>Cookies y medición</h2>
         <p>
-          Esta versión no incorpora herramientas de publicidad, analítica
-          opcional ni cookies de seguimiento. Las fuentes y fotografías se
+          Puedes elegir si compartes estadísticas de visitas. Las fuentes y fotografías se
           sirven desde el propio sitio. El proveedor de alojamiento puede
           procesar información técnica necesaria para prestar y proteger el
           servicio.
         </p>
         <p>El acceso administrativo utiliza una cookie de sesión necesaria, protegida y con caducidad. No se utiliza para publicidad ni seguimiento de visitantes.</p>
-        {crmEnabled && <><h2>Conservación y acceso</h2><p>Las consultas se conservan para gestionar el contacto y su seguimiento. El acceso al panel está restringido al equipo administrativo; las notas internas no aparecen en la web pública. Puedes solicitar la corrección o eliminación de tus datos por el canal oficial. La consulta incluye la fecha de consentimiento; no se utiliza para suscribirte a publicidad.</p></>}
+        <VisitPreference />
+        {crmEnabled && <><h2>Conservación y acceso</h2><p>El equipo de administración y ventas puede consultar los mensajes del formulario para responder y hacer seguimiento. Las notas internas son privadas. Puedes solicitar la corrección o eliminación de tus datos por el canal oficial. La consulta incluye la fecha de consentimiento y no te suscribe a publicidad.</p></>}
         <h2>Consultas sobre información enviada</h2>
         <p>
           Si ya compartiste datos con la comunidad, puedes

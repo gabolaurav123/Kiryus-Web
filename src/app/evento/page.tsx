@@ -20,10 +20,12 @@ const description = "TuConexión 2026: 14 y 15 de noviembre en Aldea Kiryus, Tuc
 const archiveDescription = "Archivo de TuConexión 2026, anunciado para el 14 y 15 de noviembre en Aldea Kiryus, Tucumán. Programa, protagonistas y modalidades de esa edición.";
 // This project uses the previous caching model (cacheComponents is not enabled).
 // Revalidate date-sensitive content so a finished edition cannot remain on sale indefinitely.
-export const revalidate = 3600;
+import { publishedItems } from "@/lib/catalog/store";
+import { Published, eventEnded } from "@/components/sections/Published";
+export const dynamic = "force-dynamic";
 export function generateMetadata(): Metadata {
   const past = getFestivalPhase() === "past";
-  const baseMetadata = pageMetadata(past ? "TuConexión 2026 · Archivo de la edición" : "Festival TuConexión 2026 · Entradas y programa", past ? archiveDescription : description, "/evento");
+  const baseMetadata = pageMetadata(past ? "Eventos y archivo de TuConexión 2026" : "Festival TuConexión 2026 · Entradas y programa", past ? archiveDescription : description, "/evento");
   return { ...baseMetadata, openGraph: { ...baseMetadata.openGraph, locale: "es_AR" } };
 }
 const formatPrice = (price: number) => `$${new Intl.NumberFormat("es-AR").format(price)}`;
@@ -51,7 +53,8 @@ export default async function FestivalPage({ searchParams }: { searchParams: Cms
       { "@type": "MusicGroup", name: festivalDuo.name, sameAs: festivalDuo.instagramUrl },
     ],
   };
-  if (past) return <><FestivalArchive copy={await pageContent("evento", searchParams)} /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(eventSchema).replace(/</g, "\\u003c") }} /></>;
+  const events = (await publishedItems()).filter(item=>item.kind==="evento").sort((a,b)=>a.date.localeCompare(b.date));
+  if (past) return <><Published items={events.filter(item=>!eventEnded(item))} title="Próximos encuentros" /><Published items={events.filter(eventEnded).reverse()} title="Encuentros anteriores" /><FestivalArchive copy={await pageContent("evento", searchParams)} /><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(eventSchema).replace(/</g, "\\u003c") }} /></>;
   return <div className={styles.page} data-festival-page>
     <section className={styles.hero} aria-labelledby="festival-title"><div className={styles.wrap}>
       <div className={styles.heroTop}><Link href="/">Comunidad Kiryus / Argentina</Link><span>EVENTO · CUARTA EDICIÓN</span></div>

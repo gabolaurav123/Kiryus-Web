@@ -25,7 +25,12 @@ let cookie = "";
 async function start(leadsEnabled = true) {
   output = "";
   server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", String(port)], {
-    env: { ...process.env, PORT: String(port), NEXT_PUBLIC_SITE_URL: origin, CRM_DATA_DIR: directory, CRM_ADMIN_EMAIL: "qa@example.com", CRM_ADMIN_PASSWORD_HASH: passwordHash, CRM_TRUST_PROXY_HEADERS: "false", CRM_LEADS_ENABLED: String(leadsEnabled), NEXT_TELEMETRY_DISABLED: "1" },
+    env: {
+      ...process.env, PORT: String(port), NEXT_PUBLIC_SITE_URL: origin, NEXT_TELEMETRY_DISABLED: "1",
+      DATABASE_URL: "", CRM_DATA_DIR: directory, CRM_ADMIN_EMAIL: "qa@example.com", CRM_ADMIN_PASSWORD: "",
+      CRM_ADMIN_PASSWORD_HASH: passwordHash, CRM_TRUST_PROXY_HEADERS: "false", CRM_LEADS_ENABLED: String(leadsEnabled),
+      SESSION_SECRET: "", WHATSAPP_BRIDGE_PORT: "", WHATSAPP_BRIDGE_TOKEN: "",
+    },
     stdio: ["ignore", "pipe", "pipe"],
   });
   server.stdout.on("data", (chunk) => { output += chunk; });

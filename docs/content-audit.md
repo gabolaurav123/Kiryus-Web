@@ -32,7 +32,7 @@ El HTML del [inicio](https://www.comunidadkiryus.org/) enlaza a [WhatsApp +57 31
 
 El enlace antiguo [Google Forms](https://forms.gle/CLtWb7EkLh1B66aB6) redirige a un formulario no disponible. El agente principal confirmó en navegador vivo el mensaje de archivo inexistente. No incorporarlo como alternativa activa sin una nueva verificación.
 
-La privacidad de la nueva web describe el modo activo: sin configuración de CRM, borrador solo en memoria y contacto por WhatsApp; con volumen y credenciales válidas, revisión y consentimiento antes de guardar una consulta en el panel privado. No inventar correo público, responsable legal ni políticas existentes. El correo administrativo sirve exclusivamente para acceder al panel.
+La privacidad de la web describe el modo activo. El formulario prepara el mensaje para WhatsApp y, si se habilita el CRM, solicita consentimiento antes de guardar la consulta. El permiso para estadísticas es independiente. No inventar correo público, responsable legal ni políticas existentes. El correo administrativo sirve exclusivamente para acceder al panel. Ver [guía del panel](crm.md).
 
 ## Impacto y confianza
 

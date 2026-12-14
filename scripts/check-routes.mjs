@@ -27,7 +27,13 @@ const server = spawn(
     String(port),
   ],
   {
-    env: { ...process.env, PORT: String(port), NEXT_TELEMETRY_DISABLED: "1" },
+    // Keep the local route check independent of real stores and the linked phone.
+    env: {
+      ...process.env, PORT: String(port), NEXT_TELEMETRY_DISABLED: "1",
+      DATABASE_URL: "", CRM_DATA_DIR: "", CRM_ADMIN_EMAIL: "", CRM_ADMIN_PASSWORD: "",
+      CRM_ADMIN_PASSWORD_HASH: "", CRM_LEADS_ENABLED: "false",
+      SESSION_SECRET: "", WHATSAPP_BRIDGE_PORT: "", WHATSAPP_BRIDGE_TOKEN: "",
+    },
     stdio: ["ignore", "pipe", "pipe"],
   },
 );

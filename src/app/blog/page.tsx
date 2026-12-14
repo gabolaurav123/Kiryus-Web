@@ -3,6 +3,9 @@ import type { CmsSearchParams } from "@/lib/cms/types";
 import Image from "next/image";
 import Link from "next/link";
 import { BookOpen, ArrowUpRight, Leaf, Users } from "lucide-react";
+import { Published } from "@/components/sections/Published";
+import { publishedItems } from "@/lib/catalog/store";
+import { herbalId } from "@/lib/catalog/types";
 import { herbalBook } from "@/content/botiquin-herbal";
 import styles from "./Resources.module.css";
 import {
@@ -29,7 +32,10 @@ type BlogPageProps = { searchParams: CmsSearchParams };
 export default async function BlogPage({ searchParams }: BlogPageProps) {
   const copy = await pageContent("blog", searchParams);
   const articles = await getPublishedArticles();
-  const query = articles.length ? await searchParams : {};
+  const items = await publishedItems();
+  const book = items.find(row=>row.id===herbalId);
+  const resources = items.filter(row=>row.id!==herbalId&&row.kind!=="seccion"&&row.kind!=="evento");
+  const query = await searchParams;
   const search =
     typeof query.q === "string" ? query.q.slice(0, 100).trim() : "";
   const category =
@@ -50,6 +56,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
           `${article.title} ${article.summary} ${articleCategories[article.category]}`,
         ).includes(normalize(search))),
   );
+  const matches = resources.filter(row=>!category&&normalize(row.title+" "+row.summary).includes(normalize(search)));
   const availableCategories = Object.entries(articleCategories).filter(
     ([key]) => articles.some(({ frontmatter }) => frontmatter.category === key),
   );
@@ -64,11 +71,11 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
           </p>
         </div>
       </section>
-      <section className={`container ${styles.resources}`} aria-labelledby="resources-title">
+      <section id="recursos" className={`container ${styles.resources}`} aria-labelledby="resources-title">
         <div className={styles.heading}><h2 id="resources-title">{copy.resources}</h2><p>{copy.resourcesIntro}</p></div>
         <div className={styles.grid}>
           {[
-            { href: herbalBook.sectionHref, Icon: BookOpen, tag: "E-book · 5 tomos", title: "Botiquín Herbal", detail: "Conoce la guía digital de plantas, preparaciones, usos tradicionales y precauciones.", cta: "Ver el e-book" },
+            ...(book?[{ href: herbalBook.sectionHref, Icon: BookOpen, tag: "E-book · 5 tomos", title: book.title, detail: book.summary, cta: "Ver el e-book" }]:[]),
             { href: "/regeneracion", Icon: Leaf, tag: "Prácticas en el territorio", title: "Habitar y regenerar", detail: "Permacultura, bioconstrucción y cuidado de los recursos en la propuesta de Kiryus.", cta: "Explorar las prácticas" },
             { href: "/vida-en-comunidad", Icon: Users, tag: "La vida cotidiana", title: "Construir comunidad", detail: "Acércate a las tareas, los acuerdos y los encuentros que dan forma a una aldea.", cta: "Conocer la convivencia" },
           ].map(({ href, Icon, tag, title, detail, cta }) => <Link href={href} key={href} className={styles.card}>
@@ -78,13 +85,13 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
         </div>
       </section>
       <section
-        className={articles.length ? "section" : undefined}
+        className={articles.length || resources.length ? "section" : undefined}
         aria-label={
-          articles.length ? "Artículos publicados" : "Explora la comunidad"
+          articles.length || resources.length ? "Artículos publicados" : "Explora la comunidad"
         }
       >
         <div className="container">
-          {articles.length === 0 ? (
+          {articles.length === 0 && !resources.length ? (
             <div className="blog-empty">
               <div className="blog-empty-photo"><Photo image={getImage("comunidad-interior")} sizes="(max-width: 700px) 100vw, 50vw" /><span>El cuaderno de la comunidad</span></div>
               <div className="blog-empty-copy">
@@ -165,7 +172,8 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
                   </Link>
                 )}
               </form>
-              {visibleArticles.length === 0 && (
+              <Published items={matches} title="Lo nuevo en Kiryus" />
+              {visibleArticles.length === 0 && !matches.length && (
                 <div className="prose">
                   <h2>No encontramos historias con esa búsqueda.</h2>
                   <p>Prueba otra palabra o explora todas las categorías.</p>

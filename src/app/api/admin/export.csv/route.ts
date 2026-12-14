@@ -4,7 +4,9 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   try {
-    requireLeadsAdmin(request); assertCrmOrigin(request, false);
-    return crmCsv(getCrmStore().exportCsv(parseLeadFilters(request)));
+    await requireLeadsAdmin(request, true);
+    assertCrmOrigin(request, false);
+    const store = await getCrmStore();
+    return crmCsv(await store.exportCsv(parseLeadFilters(request)));
   } catch (error) { return crmFailure(error); }
 }

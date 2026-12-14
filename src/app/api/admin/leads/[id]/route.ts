@@ -6,20 +6,30 @@ export const dynamic = "force-dynamic";
 type Context = { params: Promise<{ id: string }> };
 export async function GET(request: Request, context: Context) {
   try {
-    requireLeadsAdmin(request); const { id } = await context.params; const lead = getCrmStore().getLead(id);
+    await requireLeadsAdmin(request);
+    const { id } = await context.params;
+    const store = await getCrmStore();
+    const lead = await store.getLead(id);
     if (!lead) throw new CrmError(404, "La consulta ya no existe.");
     return crmJson({ lead });
   } catch (error) { return crmFailure(error); }
 }
 export async function PATCH(request: Request, context: Context) {
   try {
-    assertCrmOrigin(request); requireLeadsAdmin(request); const { id } = await context.params;
-    return crmJson({ lead: getCrmStore().updateLead(id, await readJson(request, 12_288)) });
+    assertCrmOrigin(request);
+    await requireLeadsAdmin(request);
+    const { id } = await context.params;
+    const store = await getCrmStore();
+    return crmJson({ lead: await store.updateLead(id, await readJson(request, 12_288)) });
   } catch (error) { return crmFailure(error); }
 }
 export async function DELETE(request: Request, context: Context) {
   try {
-    assertCrmOrigin(request); requireLeadsAdmin(request); const { id } = await context.params;
-    getCrmStore().deleteLead(id); return crmJson({ ok: true });
+    assertCrmOrigin(request);
+    await requireLeadsAdmin(request, true);
+    const { id } = await context.params;
+    const store = await getCrmStore();
+    await store.deleteLead(id);
+    return crmJson({ ok: true });
   } catch (error) { return crmFailure(error); }
 }

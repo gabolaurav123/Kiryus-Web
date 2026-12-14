@@ -8,6 +8,9 @@ import { ResponsiveHeroPhoto } from "@/components/ui/ResponsiveHeroPhoto";
 import { Reveal } from "@/components/motion/Reveal";
 import { HeroAtmosphere } from "@/components/motion/AmbientMotion";
 import { Closing } from "@/components/sections/Closing";
+import { Published, eventEnded } from "@/components/sections/Published";
+import { publishedItems } from "@/lib/catalog/store";
+import { herbalId } from "@/lib/catalog/types";
 import { HerbalBook } from "@/components/sections/HerbalBook";
 import { ParticipationFinder } from "@/components/discovery/ParticipationFinder";
 import { getImage } from "@/content/images";
@@ -26,7 +29,10 @@ const paths = [
   { href: "/red", label: "Conoce la red", detail: "Territorios y raíces compartidas", Icon: Globe2 },
 ];
 export default async function Home({ searchParams }: { searchParams: CmsSearchParams }) {
-  const copy = await pageContent("inicio", searchParams);
+  const [copy,items] = await Promise.all([pageContent("inicio", searchParams),publishedItems()]);
+  const book = items.find(item=>item.id===herbalId);
+  const sections = items.filter(item=>item.kind==="seccion");
+  const latest = items.filter(item=>item.id!==herbalId&&item.kind!=="seccion"&&!eventEnded(item)).slice(0,3);
   return (<>
     {festivalPhase !== "past" && <Link href="/evento" className={styles.eventBanner}><span><strong>EVENTO / TUCONEXIÓN 2026</strong><span>{festival.shortDateLabel} · Aldea Kiryus, Tucumán</span></span><span>Ver evento<ArrowUpRight size={19} aria-hidden="true" /></span></Link>}
     <section className={styles.hero} aria-labelledby="home-title">
@@ -44,8 +50,10 @@ export default async function Home({ searchParams }: { searchParams: CmsSearchPa
       </div>
     </section>
     <nav id="explorar" className={`container ${styles.pathNav}`} aria-label="Encuentra lo que buscas en Kiryus">{paths.map(({ href, label, detail, Icon }, index) => (<Link key={href} href={href}><Icon size={21} strokeWidth={1.6} aria-hidden="true" /><div><span>{label}</span><small>{detail}</small></div><span className={styles.pathNumber}>0{index + 1}</span><ArrowUpRight className={styles.pathArrow} size={18} aria-hidden="true" /></Link>))}</nav>
+    <Published items={sections} title="En la comunidad" />
+    <Published items={latest} title="Novedades de Kiryus" more />
     <ParticipationFinder />
-    <HerbalBook />
+    {book && <HerbalBook book={book} />}
     <section className={`container ${styles.territories}`} aria-labelledby="territories-title">
       <Reveal className={styles.sectionHeading}><div><p className="eyebrow">Los lugares que nos reúnen</p><h2 id="territories-title">Dos paisajes.<br /><em>Una vida en común.</em></h2></div><div className={styles.sectionIntro}><p>{copy.territories}</p><Link href="/red" className="text-link">Cómo se conecta la red <ArrowUpRight size={18} aria-hidden="true" /></Link></div></Reveal>
       <div className={styles.villageGrid}>{villages.map((village, index) => (<Reveal key={village.slug} delay={index * 0.1}><Link href={`/aldeas/${village.slug}`} className={styles.village}><Photo image={village.image} sizes="(max-width: 700px) 100vw, 50vw" /><div className={styles.villageShade} /><span className={styles.villageStatus}><span />{village.status}</span><div className={styles.villageCopy}><p><MapPin size={15} aria-hidden="true" />{village.location}</p><h3>{village.country}</h3><span>{village.focus}</span></div><span className={styles.circleArrow}><ArrowUpRight size={26} aria-hidden="true" /></span></Link></Reveal>))}</div>

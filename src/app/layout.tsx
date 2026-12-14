@@ -3,6 +3,8 @@ import "@fontsource-variable/fraunces";
 import "@fontsource-variable/manrope";
 import "./globals.css";
 import "./refresh.css";
+import "./visit-tracker.css";
+import { VisitTracker } from "@/components/VisitTracker";
 import { Header } from "@/components/layout/Header";
 import { PublicOnly } from "@/components/layout/PublicOnly";
 import { Footer } from "@/components/layout/Footer";
@@ -50,6 +52,7 @@ export default function RootLayout({
         <PublicOnly><Footer /></PublicOnly>
         <FloatingWhatsApp />
         <EventAnnouncement />
+        <VisitTracker />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

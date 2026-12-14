@@ -34,11 +34,11 @@ Publicar una fotografía en la web original no acredita ubicación exacta, fecha
 
 ## Participación y privacidad
 
-El formulario valida y permite revisar una consulta. Sin configuración CRM conserva el flujo de WhatsApp. Al activar el backend con credenciales y volumen persistente, añade consentimiento explícito y un envío separado a `/api/leads`; confirma recepción únicamente al obtener una referencia guardada. WhatsApp sigue siendo una alternativa voluntaria. Ningún recorrido confirma disponibilidad ni reserva.
+El formulario valida y permite revisar una consulta. Con `CRM_LEADS_ENABLED=true`, credenciales y persistencia, añade consentimiento explícito y un envío separado a `/api/leads`. La recepción se confirma al obtener una referencia guardada. WhatsApp sigue siendo una alternativa voluntaria. Ningún recorrido confirma disponibilidad ni reserva.
 
-El borrador permanece en memoria mientras la página sigue abierta. El backend incorpora SQLite en un volumen persistente, panel administrativo autenticado, filtros, estados, notas y CSV. Sin la configuración necesaria en producción no se reciben consultas ni se usa almacenamiento efímero. No hay envío automático de correos, mensajes ni almacenamiento persistente del navegador. Al abrir WhatsApp, el texto se incorpora al enlace externo. El flujo visible y Privacidad describen el modo activo. Seguridad y operación en `crm.md`.
+El borrador del formulario permanece en memoria mientras la página sigue abierta. PostgreSQL aporta persistencia en el esquema `kiryus` para cuentas, consultas, ventas manuales, fichas, páginas, visitas y WhatsApp. SQLite admite el editor, equipo y consultas en local. El panel limita el acceso según el rol y requiere una sesión válida. Al abrir WhatsApp, el texto se incorpora al enlace externo. Las respuestas desde el chat vinculado son manuales. Consultar la [guía de operación](crm.md).
 
-No se incorporaron analítica, publicidad, cookies de seguimiento ni embeds de Instagram, TikTok o mapas. Las fuentes se sirven localmente y los canales externos se abren mediante enlaces elegidos por la persona. Cualquier futura recepción de consultas, medición o servicio incrustado necesita implementación y actualización de la información de privacidad.
+La medición de visitas se activa con permiso separado y usa una cookie aleatoria y almacenamiento local. Los recorridos se conservan durante 90 días. El país se puede estimar con una base local de DB-IP sin guardar la IP en el directorio. Las fuentes se sirven localmente y los canales externos se abren mediante enlaces elegidos por la persona. Actualizar Privacidad al modificar la recepción de consultas, medición o servicios incrustados.
 
 ## Métricas y ODS
 

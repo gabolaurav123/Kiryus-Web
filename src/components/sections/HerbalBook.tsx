@@ -2,9 +2,13 @@ import { ArrowUpRight, BookOpen, Leaf } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
 import { Photo } from "@/components/ui/Photo";
 import { herbalBook } from "@/content/botiquin-herbal";
+import type { Item } from "@/lib/catalog/types";
+import { siteConfig } from "@/lib/config";
 import styles from "./HerbalBook.module.css";
 
-export function HerbalBook() {
+export function HerbalBook({book}:{book:Item}) {
+  const checkout = book.link || "https://wa.me/"+siteConfig.whatsapp+"?text="+encodeURIComponent("Hola, quiero consultar por "+book.title);
+  const price = book.price===null ? "Consultar" : new Intl.NumberFormat("es-CO",{style:"currency",currency:book.currency,minimumFractionDigits:0,maximumFractionDigits:2}).format(book.price);
   return (
     <section id="botiquin-herbal" className={styles.section} aria-labelledby="herbal-title">
       <div className={`container ${styles.inner}`}>
@@ -13,16 +17,15 @@ export function HerbalBook() {
         </Reveal>
         <Reveal className={styles.copy} delay={0.08}>
           <p className={styles.eyebrow}><Leaf size={16} aria-hidden="true" /> SABERES QUE TE ACOMPAÑAN</p>
-          <h2 id="herbal-title">Botiquín<br /><em>Herbal.</em></h2>
-          <p className={styles.lead}>Tu botiquín natural,<br />ahora en formato digital.</p>
-          <p className={styles.description}>Una guía práctica para conocer plantas medicinales, sus usos tradicionales, preparaciones y precauciones. Ideal para incorporar el conocimiento herbario a tu vida cotidiana de forma más consciente y organizada.</p>
+          <h2 id="herbal-title">{book.title===herbalBook.name?<>Botiquín<br /><em>Herbal.</em></>:book.title}</h2>
+          <p className={styles.lead}>{book.summary}</p>
+          <p className={styles.description}>{book.body}</p>
           <p className={styles.format}><BookOpen size={20} aria-hidden="true" /><span><strong>E-book digital</strong><span>Una colección de 5 tomos</span></span></p>
           <div className={styles.purchase}>
-            <p className={styles.price}><span>{herbalBook.priceLabel}</span><span>{herbalBook.currency}<small>pesos colombianos</small></span></p>
-            <a href={herbalBook.checkoutUrl} target="_blank" rel="noopener noreferrer" className={styles.buy} aria-label="Comprar Botiquín Herbal en Hotmart (se abre en otra pestaña)">Comprar e-book<ArrowUpRight size={21} aria-hidden="true" /></a>
+            <p className={styles.price}><span>{book.stock===0?"Agotado":price}</span>{book.price!==null && book.stock!==0 && <span>{book.currency}</span>}</p>
+            {book.stock!==0 && <a href={checkout} target="_blank" rel="noopener noreferrer" className={styles.buy}>{book.link?"Comprar e-book":"Consultar por WhatsApp"}<ArrowUpRight size={21} aria-hidden="true" /></a>}
           </div>
-          <p className={styles.invitation}>Llévatelo ahora y empieza a crear tu propio Botiquín Herbal.</p>
-          <p className={styles.checkoutNote}>Compra en Hotmart. La moneda y el importe final se muestran según tu país.</p>
+          {book.stock!==0 && book.link===herbalBook.checkoutUrl && <p className={styles.checkoutNote}>Compra en Hotmart. La moneda y el importe final se muestran según tu país.</p>}
         </Reveal>
       </div>
     </section>

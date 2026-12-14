@@ -1,5 +1,5 @@
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
-import { DatabaseSync, type SQLInputValue } from "node:sqlite";
+import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { participationInterests, participationVillages, validateParticipation, type ParticipationFields } from "../participation";
@@ -29,18 +29,18 @@ export function parseLeadSubmission(input: unknown): LeadSubmission {
   return { ...result.values, consent: true, website: data.website, idempotencyKey: data.idempotencyKey.toLowerCase() };
 }
 
-type LeadRow = {
+export type LeadRow = {
   id: string; created_at: string; updated_at: string; consent_at: string;
   status: LeadStatus; notes: string; fields: string;
 };
 
-function readLead(row: LeadRow): Lead {
+export function readLead(row: LeadRow): Lead {
   return { ...(JSON.parse(row.fields) as ParticipationFields), id: row.id, createdAt: row.created_at, updatedAt: row.updated_at, consentAt: row.consent_at, status: row.status, notes: row.notes };
 }
 
-function makeFilter(filters: LeadFilters) {
+export function makeFilter(filters: LeadFilters) {
   const conditions: string[] = [];
-  const values: SQLInputValue[] = [];
+  const values: string[] = [];
   if (filters.q?.trim()) {
     if (filters.q.length > 160) throw new CrmError(400, "La búsqueda es demasiado larga.");
     conditions.push("(lower(search_text) LIKE ? ESCAPE '\\')");
@@ -59,6 +59,28 @@ function makeFilter(filters: LeadFilters) {
     conditions.push("interest = ?"); values.push(filters.interest);
   }
   return { sql: conditions.length ? ` WHERE ${conditions.join(" AND ")}` : "", values };
+}
+
+export function leadUpdate(patch: unknown) {
+  if (!patch || typeof patch !== "object" || Array.isArray(patch)) throw new CrmError(400, "Datos inválidos.");
+  const values = patch as Record<string, unknown>;
+  if (Object.keys(values).some((key) => key !== "status" && key !== "notes") || !Object.keys(values).length) throw new CrmError(400, "Solo puedes actualizar el estado y las notas.");
+  if (values.status !== undefined && (typeof values.status !== "string" || !(leadStatuses as readonly string[]).includes(values.status))) throw new CrmError(400, "Estado inválido.");
+  if (values.notes !== undefined && (typeof values.notes !== "string" || values.notes.length > 8000)) throw new CrmError(400, "Las notas deben tener hasta 8000 caracteres.");
+  return {
+    status: values.status as LeadStatus | undefined,
+    notes: typeof values.notes === "string" ? values.notes.replace(/\r\n?/g, "\n").trim() : undefined,
+  };
+}
+
+export function leadsCsv(rows: LeadRow[]) {
+  if (rows.length > 10_000) throw new CrmError(400, "Reduce los filtros para exportar un máximo de 10000 consultas.");
+  const columns: (keyof Lead)[] = ["id", "createdAt", "updatedAt", "status", "firstName", "lastName", "email", "phone", "interest", "village", "arrival", "departure", "message", "notes", "consentAt"];
+  const lines = rows.map(row => {
+    const lead = readLead(row);
+    return columns.map(key => escapeCsvCell(lead[key])).join(",");
+  });
+  return "\uFEFF" + [columns.join(","), ...lines].join("\r\n") + "\r\n";
 }
 
 /** Server-only persistence primitive. Import types.ts, never this module, from client code. */
@@ -158,14 +180,10 @@ export class CrmStore {
   }
 
   updateLead(id: string, patch: unknown, now = new Date()): Lead {
-    if (!patch || typeof patch !== "object" || Array.isArray(patch)) throw new CrmError(400, "Datos inválidos.");
-    const values = patch as Record<string, unknown>;
-    if (Object.keys(values).some((key) => key !== "status" && key !== "notes") || !Object.keys(values).length) throw new CrmError(400, "Solo puedes actualizar el estado y las notas.");
-    if (values.status !== undefined && (typeof values.status !== "string" || !(leadStatuses as readonly string[]).includes(values.status))) throw new CrmError(400, "Estado inválido.");
-    if (values.notes !== undefined && (typeof values.notes !== "string" || values.notes.length > 8000)) throw new CrmError(400, "Las notas deben tener hasta 8000 caracteres.");
+    const values = leadUpdate(patch);
     return this.transaction(() => {
       const lead = this.getLead(id); if (!lead) throw new CrmError(404, "La consulta ya no existe.");
-      this.db.prepare("UPDATE leads SET status=?,notes=?,updated_at=? WHERE id=?").run((values.status as string | undefined) ?? lead.status, typeof values.notes === "string" ? values.notes.replace(/\r\n?/g, "\n").trim() : lead.notes, now.toISOString(), id);
+      this.db.prepare("UPDATE leads SET status=?,notes=?,updated_at=? WHERE id=?").run(values.status ?? lead.status, values.notes ?? lead.notes, now.toISOString(), id);
       return this.getLead(id)!;
     });
   }
@@ -178,11 +196,8 @@ export class CrmStore {
 
   exportCsv(filters: LeadFilters = {}) {
     const filter = makeFilter(filters);
-    const count = (this.db.prepare(`SELECT count(*) AS count FROM leads${filter.sql}`).get(...filter.values) as { count: number }).count;
-    if (count > 10_000) throw new CrmError(400, "Reduce los filtros para exportar un máximo de 10000 consultas.");
-    const rows = this.db.prepare(`SELECT * FROM leads${filter.sql} ORDER BY created_at DESC, id DESC`).all(...filter.values) as LeadRow[];
-    const columns: (keyof Lead)[] = ["id", "createdAt", "updatedAt", "status", "firstName", "lastName", "email", "phone", "interest", "village", "arrival", "departure", "message", "notes", "consentAt"];
-    return "\uFEFF" + [columns.join(","), ...rows.map((row) => { const lead = readLead(row); return columns.map((key) => escapeCsvCell(lead[key])).join(","); })].join("\r\n") + "\r\n";
+    const rows = this.db.prepare(`SELECT * FROM leads${filter.sql} ORDER BY created_at DESC, id DESC LIMIT 10001`).all(...filter.values) as LeadRow[];
+    return leadsCsv(rows);
   }
 }
 

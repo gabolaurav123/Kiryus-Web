@@ -6,15 +6,15 @@ import type { CrmSession, TeamRole, TeamUser } from "./types";
 
 export const SESSION_SECONDS = 8 * 60 * 60;
 export const SESSION_COOKIE = "kiryus_admin_session";
-const OWNER_ID = "owner";
-const TOKEN_PATTERN = /^[a-zA-Z0-9_-]{43}$/;
+export const OWNER_ID = "owner";
+export const TOKEN_PATTERN = /^[a-zA-Z0-9_-]{43}$/;
 
-type UserRow = {
+export type UserRow = {
   id: string; name: string; email: string; role: TeamRole; active: number;
   password_hash: string; created_at: string; updated_at: string;
 };
 
-function publicUser(row: UserRow): TeamUser {
+export function publicUser(row: UserRow): TeamUser {
   return {
     id: row.id, name: row.name, email: row.email, role: row.role,
     active: Boolean(row.active), bootstrap: row.id === OWNER_ID,
@@ -48,7 +48,7 @@ function validEmail(value: unknown) {
 }
 
 function validRole(value: unknown) {
-  if (value !== "admin" && value !== "editor") throw new CrmError(400, "Elige un rol válido.");
+  if (value !== "admin" && value !== "editor" && value !== "sales") throw new CrmError(400, "Elige un rol válido.");
   return value;
 }
 
@@ -59,22 +59,58 @@ function passwordHash(value: unknown) {
   return hashPassword(value);
 }
 
-function version(row: UserRow) {
+export function version(row: UserRow) {
   // Preserve existing owner sessions across this migration, including their original expiry.
   if (row.id === OWNER_ID) return fingerprint(`${row.email}:${row.password_hash}`);
   return fingerprint(`${row.id}:${row.email}:${row.role}:${row.password_hash}`);
 }
 
+export function newUser(raw: unknown): UserRow {
+  const data = dataObject(raw, ["name", "email", "role", "password"]);
+  const now = new Date().toISOString();
+  return {
+    id: randomUUID(), name: validName(data.name), email: validEmail(data.email), role: validRole(data.role),
+    active: 1, password_hash: passwordHash(data.password), created_at: now, updated_at: now,
+  };
+}
+
+export function changeUser(existing: UserRow, raw: unknown, actorId: string) {
+  if (existing.id === OWNER_ID) throw new CrmError(403, "La cuenta principal se configura en el alojamiento.");
+  const data = dataObject(raw, ["name", "email", "role", "password", "active"]);
+  const name = data.name === undefined ? existing.name : validName(data.name);
+  const email = data.email === undefined ? existing.email : validEmail(data.email);
+  const role = data.role === undefined ? existing.role : validRole(data.role);
+  const active = data.active === undefined ? Boolean(existing.active) : data.active;
+  if (typeof active !== "boolean") throw new CrmError(400, "El estado de la cuenta es incorrecto.");
+  if (existing.id === actorId && (!active || role !== existing.role)) {
+    throw new CrmError(409, "Otra persona administradora debe cambiar tu rol o desactivar tu cuenta.");
+  }
+  const hash = data.password === undefined ? existing.password_hash : passwordHash(data.password);
+  const row = { ...existing, name, email, role, active: Number(active), password_hash: hash, updated_at: new Date().toISOString() };
+  return { row, revoke: version(row) !== version(existing) || row.active !== existing.active };
+}
+
+export function authenticatedSession(row: UserRow, expires: number): CrmSession {
+  return { userId: row.id, name: row.name, email: row.email, role: row.role, expiresAt: new Date(expires).toISOString() };
+}
+
 export class TeamAccounts {
   constructor(private readonly db: DatabaseSync) {
-    db.exec(`
-      CREATE TABLE IF NOT EXISTS team_users (
+    const createUsers = `CREATE TABLE IF NOT EXISTS team_users (
         id TEXT PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE,
-        role TEXT NOT NULL CHECK(role IN ('admin','editor')),
+        role TEXT NOT NULL CHECK(role IN ('admin','editor','sales')),
         active INTEGER NOT NULL CHECK(active IN (0,1)),
         password_hash TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
-      ) STRICT;
-    `);
+      ) STRICT;`;
+    db.exec(createUsers);
+    this.transaction(() => {
+      const table = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='team_users'").get();
+      if (String(table?.sql).includes("'sales'")) return;
+      db.exec(`ALTER TABLE team_users RENAME TO previous_team_users;
+        ${createUsers}
+        INSERT INTO team_users SELECT * FROM previous_team_users;
+        DROP TABLE previous_team_users;`);
+    });
   }
 
   private transaction<T>(action: () => T): T {
@@ -116,42 +152,25 @@ export class TeamAccounts {
   }
 
   create(raw: unknown): TeamUser {
-    const data = dataObject(raw, ["name", "email", "role", "password"]);
-    const name = validName(data.name);
-    const email = validEmail(data.email);
-    const role = validRole(data.role);
-    const hash = passwordHash(data.password);
+    const row = newUser(raw);
     return this.transaction(() => {
-      this.emailAvailable(email, "");
-      const id = randomUUID();
-      const now = new Date().toISOString();
-      this.db.prepare("INSERT INTO team_users VALUES (?, ?, ?, ?, 1, ?, ?, ?)").run(id, name, email, role, hash, now, now);
-      return { id, name, email, role, active: true, bootstrap: false, createdAt: now, updatedAt: now };
+      this.emailAvailable(row.email, "");
+      this.db.prepare("INSERT INTO team_users VALUES (?, ?, ?, ?, 1, ?, ?, ?)").run(row.id, row.name, row.email, row.role, row.password_hash, row.created_at, row.updated_at);
+      return publicUser(row);
     });
   }
 
   update(id: string, raw: unknown, actorId: string): TeamUser {
-    if (id === OWNER_ID) throw new CrmError(403, "La cuenta principal se configura en el alojamiento.");
-    const data = dataObject(raw, ["name", "email", "role", "password", "active"]);
     return this.transaction(() => {
       const existing = this.db.prepare("SELECT * FROM team_users WHERE id=?").get(id) as UserRow | undefined;
       if (!existing) throw new CrmError(404, "La cuenta no existe.");
-      const name = data.name === undefined ? existing.name : validName(data.name);
-      const email = data.email === undefined ? existing.email : validEmail(data.email);
-      const role = data.role === undefined ? existing.role : validRole(data.role);
-      const active = data.active === undefined ? Boolean(existing.active) : data.active;
-      if (typeof active !== "boolean") throw new CrmError(400, "El estado de la cuenta es incorrecto.");
-      if (id === actorId && (!active || role !== existing.role)) {
-        throw new CrmError(409, "Otra persona administradora debe cambiar tu rol o desactivar tu cuenta.");
-      }
-      this.emailAvailable(email, id);
-      const hash = data.password === undefined ? existing.password_hash : passwordHash(data.password);
-      const now = new Date().toISOString();
-      this.db.prepare("UPDATE team_users SET name=?,email=?,role=?,active=?,password_hash=?,updated_at=? WHERE id=?").run(name, email, role, Number(active), hash, now, id);
-      if (hash !== existing.password_hash || email !== existing.email || role !== existing.role || active !== Boolean(existing.active)) {
+      const { row, revoke } = changeUser(existing, raw, actorId);
+      this.emailAvailable(row.email, id);
+      this.db.prepare("UPDATE team_users SET name=?,email=?,role=?,active=?,password_hash=?,updated_at=? WHERE id=?").run(row.name, row.email, row.role, row.active, row.password_hash, row.updated_at, id);
+      if (revoke) {
         this.db.prepare("DELETE FROM sessions WHERE email=?").run(existing.email);
       }
-      return { id, name, email, role, active, bootstrap: false, createdAt: existing.created_at, updatedAt: now };
+      return publicUser(row);
     });
   }
 
@@ -165,8 +184,7 @@ export class TeamAccounts {
       this.db.prepare("DELETE FROM sessions WHERE expires_at <= ?").run(now);
       this.db.prepare("INSERT INTO sessions (token_hash,email,credential_version,expires_at) VALUES (?,?,?,?)")
         .run(fingerprint(token), row.email, version(row), expires);
-      const session: CrmSession = { userId: row.id, name: row.name, email: row.email, role: row.role, expiresAt: new Date(expires).toISOString() };
-      return { token, session };
+      return { token, session: authenticatedSession(row, expires) };
     });
   }
 
@@ -177,7 +195,7 @@ export class TeamAccounts {
       WHERE s.token_hash=? AND s.expires_at>? AND u.active=1
     `).get(fingerprint(token), now) as (UserRow & { credential_version: string; expires_at: number }) | undefined;
     if (!row || row.credential_version !== version(row)) return null;
-    return { userId: row.id, name: row.name, email: row.email, role: row.role, expiresAt: new Date(row.expires_at).toISOString() };
+    return authenticatedSession(row, row.expires_at);
   }
 
   logout(token?: string) {

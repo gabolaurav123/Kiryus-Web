@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
 import { festival } from "@/content/festival";
 import { festivalPhase } from "@/lib/festival-status";
-import { herbalBook } from "@/content/botiquin-herbal";
+
 import styles from "./Navigation.module.css";
 
 type Destination = { href: string; label: string; detail?: string };
@@ -21,11 +21,11 @@ const communityLinks: Destination[] = [
   { href: "/nosotros", label: "Nuestra historia", detail: "Las raíces de Kiryus" },
   { href: "/red", label: "La red", detail: "Personas que nos conectan" },
   { href: "/legado/espana", label: "Legado de España", detail: "Una parte de nuestra historia" },
-  { href: "/evento", label: "TuConexión 2026", detail: festivalPhase === "past" ? "Archivo de la edición 2026" : festival.shortDateLabel },
+  { href: "/evento", label: "Eventos", detail: festivalPhase === "past" ? "Encuentros y archivo de TuConexión" : festival.shortDateLabel },
 ];
 const exploreLinks: Destination[] = [
   { href: "/", label: "Inicio" },
-  { href: herbalBook.sectionHref, label: "E-book · Botiquín Herbal" },
+  { href: "/blog#recursos", label: "Recursos y e-books" },
   { href: "/regeneracion", label: "Regeneración" },
   { href: "/blog", label: "Cuaderno y recursos" },
   { href: "/contacto", label: "Contacto" },
@@ -146,7 +146,7 @@ export function Header() {
           <Dropdown label="Comunidad" items={desktopCommunityLinks} id="community-menu" pathname={pathname} />
           <Link className={styles.navLink} href="/regeneracion" aria-current={pathname === "/regeneracion" ? "page" : undefined}>Regeneración</Link>
           <Link className={styles.navLink} href="/blog" aria-current={pathname === "/blog" ? "page" : pathname.startsWith("/blog/") ? "location" : undefined}>Cuaderno</Link>
-          <Link className={styles.navLink} href={herbalBook.sectionHref}>E-book</Link>
+          <Link className={styles.navLink} href="/blog#recursos">Recursos</Link>
         </nav>
         <div className={styles.headerActions}>
           <Link className={styles.participate} href="/involucrate" aria-current={pathname === "/involucrate" ? "page" : undefined}>Participar<ArrowUpRight size={17} aria-hidden="true" /></Link>
@@ -156,8 +156,8 @@ export function Header() {
       <noscript>
         <nav className={styles.fallbackNav} aria-label="Explorar Kiryus sin JavaScript">
           {[
-            { href: "/evento", label: "Evento TuConexión 2026" },
-            { href: herbalBook.sectionHref, label: "E-book · Botiquín Herbal" },
+            { href: "/evento", label: "Eventos" },
+            { href: "/blog#recursos", label: "Recursos y e-books" },
             { href: "/aldeas", label: "Aldeas" },
             { href: "/vida-en-comunidad", label: "Vida en comunidad" },
             { href: "/regeneracion", label: "Regeneración" },

@@ -12,6 +12,14 @@ Los mapas enlazan búsquedas de localidad. No presentarlos como indicaciones pre
 
 ## Dónde editar
 
+El equipo de edición y administración puede trabajar en [el panel](https://www.comunidadkiryus.org/admin). **Editar páginas** conserva el texto publicado mientras se prepara y revisa un borrador. Para que el cambio se vea en la web, publicar desde el editor. Las versiones anteriores se pueden recuperar como borrador.
+
+En **Publicaciones** se gestionan artículos y secciones de inicio. **Eventos** reúne los encuentros con su fecha, lugar y enlace de inscripción. **Inventario** incluye e-books, planes, cursos, talleres, eventos y productos. Revisar precio, moneda, plazas y enlace HTTPS antes de publicar. Los cambios se guardan en PostgreSQL y aparecen sin otro despliegue.
+
+En estas fichas, guardar una publicación existente como borrador la retira de la web. Usar **Ocultar** para suspender su visibilidad y **Papelera** para retirarla con opción de recuperarla como borrador. Al ocultar una ficha, comprobar también los enlaces y campañas externos.
+
+Para cambiar la estructura, las imágenes o los contenidos iniciales del repositorio, consultar estas rutas.
+
 | Contenido | Archivo o carpeta |
 | --- | --- |
 | Datos y relato de las sedes | `src/content/villages.ts` |
@@ -21,12 +29,12 @@ Los mapas enlazan búsquedas de localidad. No presentarlos como indicaciones pre
 | Opciones, preselección y mensaje de participación | `src/lib/participation.ts` |
 | Presentación del formulario | `src/components/sections/ParticipationForm.tsx` |
 | Selección de imágenes | `src/content/images.ts` y `docs/images-manifest.json` |
-| Artículos | `src/content/articles/*.mdx` |
+| Artículos de archivo | `src/content/articles/*.mdx` |
 | Metadatos comunes | `src/lib/metadata.ts` y `src/app/layout.tsx` |
 
 Al cambiar los contactos, comprobar también los enlaces visibles y el mensaje preparado. No sustituir el flujo de WhatsApp por una confirmación de envío si no existe un servicio que reciba la consulta. Actualizar Privacidad cuando cambie almacenamiento, proveedores, analítica o recepción de datos.
 
-## Preparar un artículo
+## Preparar un artículo de archivo en MDX
 
 Crear un archivo con nombre `slug-del-articulo.mdx`. El slug utiliza minúsculas sin tildes, números y guiones simples, y debe coincidir exactamente con el nombre del archivo. Copiar la estructura de `borrador-editorial.mdx` manteniendo `status: draft`.
 

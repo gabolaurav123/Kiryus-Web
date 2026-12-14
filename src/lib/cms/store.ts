@@ -5,9 +5,9 @@ import { CrmError } from "../crm/errors";
 import { cmsDefinitions, getDefinition } from "./schema";
 import type { CmsDefinition, CmsEntry, CmsPage, CmsValues } from "./types";
 
-type PageRow = { version: number; published: string; draft: string | null };
+export type PageRow = { version: number; published: string; draft: string | null };
 
-function valuesFor(definition: CmsDefinition, stored?: string | null): CmsValues {
+export function valuesFor(definition: CmsDefinition, stored?: string | null): CmsValues {
   const values = stored ? JSON.parse(stored) as CmsValues : {};
   return Object.fromEntries(definition.fields.map(({ key }) => [key, values[key] ?? definition.defaults[key]]));
 }
@@ -23,6 +23,50 @@ function validateDraft(definition: CmsDefinition, input: unknown) {
     result[field.key] = value.trim();
   }
   return result;
+}
+
+export function asCmsPage(definition: CmsDefinition, row: PageRow | undefined, history: CmsEntry[]): CmsPage {
+  return {
+    id: definition.id, path: definition.path, label: definition.label, fields: definition.fields,
+    version: row?.version ?? 0, history,
+    published: valuesFor(definition, row?.published),
+    draft: row?.draft ? valuesFor(definition, row.draft) : null,
+  };
+}
+
+export function readChange(input: unknown) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) throw new CrmError(400, "Operación inválida.");
+  const { action, expectedVersion, values, revision } = input as Record<string, unknown>;
+  if (!Number.isSafeInteger(expectedVersion) || (expectedVersion as number) < 0) throw new CrmError(400, "Falta la versión del contenido.");
+  if (action === "restore" && (!Number.isSafeInteger(revision) || (revision as number) < 0)) throw new CrmError(400, "Selecciona una versión publicada.");
+  if (action !== "save" && action !== "publish" && action !== "discard" && action !== "restore") throw new CrmError(400, "Operación de contenido desconocida.");
+  return { action, expectedVersion: expectedVersion as number, values, revision: action === "restore" ? revision as number : 0 };
+}
+
+export function changePage(definition: CmsDefinition, row: PageRow | undefined, change: ReturnType<typeof readChange>, previous?: string) {
+  const version = row?.version ?? 0;
+  if (version !== change.expectedVersion) throw new CrmError(409, "Otra persona cambió esta página. Actualiza el editor y revisa sus cambios antes de guardar.");
+  let published = valuesFor(definition, row?.published);
+  let draft = row?.draft ? valuesFor(definition, row.draft) : null;
+  switch (change.action) {
+    case "save":
+      draft = validateDraft(definition, change.values);
+      break;
+    case "publish":
+      if (!draft) throw new CrmError(400, "Guarda un borrador antes de publicar.");
+      published = draft;
+      draft = null;
+      break;
+    case "discard":
+      if (!draft) throw new CrmError(400, "No hay borrador para descartar.");
+      draft = null;
+      break;
+    case "restore":
+      if (change.revision !== 0 && !previous) throw new CrmError(404, "No encontramos esa publicación.");
+      draft = valuesFor(definition, previous);
+      break;
+  }
+  return { version: version + 1, published: JSON.stringify(published), draft: draft ? JSON.stringify(draft) : null };
 }
 
 export class CmsStore {
@@ -65,55 +109,24 @@ export class CmsStore {
       WHERE page=? AND (action='publish' OR version > ? - 50)
       ORDER BY version DESC
     `).all(id, row?.version ?? 0) as CmsEntry[];
-    return {
-      id, path: definition.path, label: definition.label, fields: definition.fields,
-      version: row?.version ?? 0, history,
-      published: valuesFor(definition, row?.published),
-      draft: row?.draft ? valuesFor(definition, row.draft) : null,
-    };
+    return asCmsPage(definition, row, history);
   }
 
   all() { return cmsDefinitions.map(({ id }) => this.page(id)); }
 
   change(id: string, input: unknown, actor: string): CmsPage {
     const definition = getDefinition(id);
-    if (!input || typeof input !== "object" || Array.isArray(input)) throw new CrmError(400, "Operación inválida.");
-    const { action, expectedVersion, values, revision } = input as Record<string, unknown>;
-    if (!Number.isSafeInteger(expectedVersion) || (expectedVersion as number) < 0) throw new CrmError(400, "Falta la versión del contenido.");
+    const change = readChange(input);
     this.db.exec("BEGIN IMMEDIATE");
     try {
       const row = this.row(id);
-      const version = row?.version ?? 0;
-      if (version !== expectedVersion) throw new CrmError(409, "Otra persona cambió esta página. Actualiza el editor y revisa sus cambios antes de guardar.");
-      let published = valuesFor(definition, row?.published);
-      let draft = row?.draft ? valuesFor(definition, row.draft) : null;
-      switch (action) {
-        case "save":
-          draft = validateDraft(definition, values);
-          break;
-        case "publish":
-          if (!draft) throw new CrmError(400, "Guarda un borrador antes de publicar.");
-          published = draft;
-          draft = null;
-          break;
-        case "discard":
-          if (!draft) throw new CrmError(400, "No hay borrador para descartar.");
-          draft = null;
-          break;
-        case "restore": {
-          if (!Number.isSafeInteger(revision) || (revision as number) < 0) throw new CrmError(400, "Selecciona una versión publicada.");
-          const previous = revision === 0 ? null : this.db.prepare("SELECT published FROM revisions WHERE page=? AND version=? AND action='publish'").get(id, revision as number);
-          if (revision !== 0 && !previous) throw new CrmError(404, "No encontramos esa publicación.");
-          draft = valuesFor(definition, previous?.published as string | undefined);
-          break;
-        }
-        default: throw new CrmError(400, "Operación de contenido desconocida.");
-      }
+      const previous = change.revision ? this.db.prepare("SELECT published FROM revisions WHERE page=? AND version=? AND action='publish'").get(id, change.revision) : undefined;
+      const { version, published, draft } = changePage(definition, row, change, previous?.published as string | undefined);
       this.db.prepare(`INSERT INTO pages(id,version,published,draft) VALUES(?,?,?,?)
         ON CONFLICT(id) DO UPDATE SET version=excluded.version,published=excluded.published,draft=excluded.draft`)
-        .run(id, version + 1, JSON.stringify(published), draft ? JSON.stringify(draft) : null);
+        .run(id, version, published, draft);
       this.db.prepare("INSERT INTO revisions(page,version,action,at,actor,published) VALUES(?,?,?,?,?,?)")
-        .run(id, version + 1, action, new Date().toISOString(), actor, action === "publish" ? JSON.stringify(published) : null);
+        .run(id, version, change.action, new Date().toISOString(), actor, change.action === "publish" ? published : null);
       const result = this.page(id);
       this.db.exec("COMMIT");
       return result;

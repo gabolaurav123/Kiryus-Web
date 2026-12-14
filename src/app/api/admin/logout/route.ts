@@ -4,8 +4,10 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
   try {
-    assertCrmOrigin(request); requireTeam(request);
-    getCrmStore().team.logout(readCookie(request, SESSION_COOKIE));
+    assertCrmOrigin(request);
+    await requireTeam(request);
+    const store = await getCrmStore();
+    await store.team.logout(readCookie(request, SESSION_COOKIE));
     const response = crmJson({ ok: true }); setSessionCookie(response, "", 0); return response;
   } catch (error) { return crmFailure(error); }
 }

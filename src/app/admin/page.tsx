@@ -3,6 +3,6 @@ import { Overview } from "@/components/admin/Overview";
 
 export default function AdminPage() {
   return adminArea("inicio", (session, leadsEnabled) =>
-    <Overview admin={session.role === "admin"} leadsEnabled={leadsEnabled} />
+    <Overview role={session.role} leadsEnabled={leadsEnabled} />
   );
 }

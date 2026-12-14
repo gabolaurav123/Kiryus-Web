@@ -1,0 +1,21 @@
+.collection {padding-block:clamp(38px,5vw,80px);overflow-wrap:anywhere}
+.head,.end,.row {display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.head {margin-bottom:28px}
+.head h2 {font-size:clamp(30px,3.5vw,56px);line-height:1.05;letter-spacing:-.05em}
+.grid {display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}
+.card {display:flex;flex-direction:column;background:#fffefa;border-radius:22px;border:1px solid var(--line);padding:clamp(20px,2.5vw,36px);transition:background .25s,border-color .25s}
+.card:hover,.card:focus-visible {background:var(--salvia);border-color:var(--green)}
+.label,.end {color:var(--green);font-size:.83rem;font-weight:720}
+.label {display:flex;align-items:center;gap:10px}
+.label svg {flex-shrink:0}
+.card h3 {font-size:clamp(24px,2vw,32px);margin:24px 0 12px;line-height:1.15}
+.card p,.body {font-size:1rem;color:var(--muted);line-height:1.75}
+.card p {margin-bottom:24px;max-width:72ch}
+.end {border-top:1px solid var(--line);margin-top:auto;padding-top:18px}
+.article {max-width:800px;width:90%;margin:auto;padding-block:clamp(52px,7vw,112px);overflow-wrap:anywhere}
+.article .label {margin:48px 0 18px}
+.article h1 {font-size:clamp(38px,5vw,75px);line-height:1.08;letter-spacing:-.045em}
+.intro {font-size:clamp(1.2rem,2vw,1.6rem);line-height:1.45;margin:24px 0}
+.body {font-size:1.13rem;white-space:pre-wrap}
+.row {margin-top:38px;border-top:1px solid var(--line);padding-top:26px}
+.row strong {font-size:1.25rem}

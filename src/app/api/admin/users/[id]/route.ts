@@ -9,7 +9,8 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     assertCrmOrigin(request);
     const { id } = await context.params;
     const input = await readJson(request, 4096);
-    const actor = requireAdmin(request);
-    return crmJson({ user: getCrmStore().team.update(id, input, actor.userId) });
+    const actor = await requireAdmin(request);
+    const store = await getCrmStore();
+    return crmJson({ user: await store.team.update(id, input, actor.userId) });
   } catch (error) { return crmFailure(error); }
 }

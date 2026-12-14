@@ -1,80 +1,47 @@
 # Desplegar y mantener Kiryus
 
-Servicio creado: `Kiryus-Web` (`975066`), https://kiryus-web.seenode.app. Runtime Node 24, Basic (512 MB), una réplica, US$4/mes. Límite mensual autorizado por el usuario. El primer build y arranque remoto finalizaron correctamente. No se añadieron bases de datos ni volúmenes.
+## Servicio en Seenode
 
-## Entorno reproducible
+Usar el servicio existente **Kiryus-Web** en la rama `main` del repositorio [gabolaurav123/Kiryus-Web](https://github.com/gabolaurav123/Kiryus-Web). El dominio principal es [www.comunidadkiryus.org](https://www.comunidadkiryus.org/). El enlace técnico de Seenode sirve la misma aplicación. El panel requiere el origen principal configurado.
 
-Usar Node.js 24 y pnpm 11.19.0. Conservar `pnpm-lock.yaml` y el campo `packageManager` de `package.json`. No mezclar lockfiles de npm, Yarn y pnpm.
-
-```sh
-npx --yes pnpm@11.19.0 install --frozen-lockfile
-npx --yes pnpm@11.19.0 typecheck
-npx --yes pnpm@11.19.0 lint
-npx --yes pnpm@11.19.0 test
-npx --yes pnpm@11.19.0 build
-node scripts/start.mjs
-```
-
-El script de arranque ejecuta el servidor de producción de Next.js sobre `0.0.0.0` y respeta `PORT`; utiliza 3000 cuando esa variable no existe. Este proyecto usa la salida normal de Next.js. No requiere copiar carpetas standalone ni construir una imagen Docker.
-
-## Vista previa en Seenode
-
-Crear un **Web service** conectado al repositorio de GitHub autorizado. Seleccionar la rama que contiene la versión revisada y verificar su commit. Si `package.json` está en la raíz, dejar vacío **Root directory**.
-
-| Campo | Valor |
+| Campo | Producción |
 | --- | --- |
-| Language | Node 24 |
-| Build command | `npx --yes pnpm@11.19.0 install --frozen-lockfile && npx --yes pnpm@11.19.0 build` |
-| Start command | `node scripts/start.mjs` |
-| Port | `3000` |
-| `PORT` | `3000` |
-| `NEXT_PUBLIC_SITE_URL` | URL HTTPS real del servicio de vista previa |
-| `SITE_INDEXABLE` | `false` |
-| `NEXT_TELEMETRY_DISABLED` | `1` (opcional) |
+| Runtime | Node.js 24, Basic, 512 MB, una réplica |
+| Build | `npx --yes pnpm@11.19.0 install --frozen-lockfile && npx --yes pnpm@11.19.0 build` |
+| Arranque | `node scripts/start.mjs` |
+| Puerto del servicio y variable `PORT` | `3000` |
+| `NEXT_PUBLIC_SITE_URL` | `https://www.comunidadkiryus.org` |
+| `SITE_INDEXABLE` | `true` |
+| `NEXT_TELEMETRY_DISABLED` | `1` |
 
-El campo **Port** de Seenode y `PORT` deben coincidir. Seenode no garantiza inyectar esa variable: definirla expresamente. Un puerto distinto o una escucha limitada a localhost suele producir un error 502.
+El proceso escucha en `0.0.0.0`. El script de arranque inicia el puente de WhatsApp en un puerto interno aleatorio de `127.0.0.1` y pasa la credencial efímera de ese puente al servidor de Next.js. Mantener una réplica para evitar que dos procesos intenten vincular el mismo dispositivo. No abrir el puerto interno en Seenode.
 
-Precios consultados el 1 de octubre de 2026: Basic, 512 MB, US$4/mes; Standard, 1 GB, US$7/mes; Pro, 2 GB, US$14/mes. Se eligió Basic dentro del límite de US$4/mes autorizado. Revisar uso real antes de proponer cambios de plan; un aumento requiere ampliar ese límite. No añadir base de datos ni volumen al sitio público si no existe una necesidad concreta de persistencia.
+## Base de datos y secretos
 
-El sitio original continuará disponible. La vista previa no modifica dominio, DNS ni hosting de producción. Su configuración desactiva indexación, bloquea robots y publica un sitemap vacío. `robots.txt` no es un control de acceso: el enlace de vista previa sigue siendo público.
+1. Dentro de Puerto Cancún, identificar la instancia PostgreSQL existente de Gimnasio del Cerebro. Usar su conexión en la variable secreta `DATABASE_URL` de Kiryus-Web. No hace falta contratar otro servicio, crear un volumen ni cambiar el nombre de la base o su URL.
+2. Confirmar que el rol de conexión puede usar y crear objetos en `kiryus` y, si todavía no existe el esquema, crearlo. Los módulos comprueban el esquema de conexión antes de inicializar las tablas. La aplicación utiliza hasta cuatro conexiones PostgreSQL en su grupo principal y hasta dos en el puente por proceso. Comprobar la capacidad compartida antes de aumentar réplicas.
+3. Configurar `CRM_ADMIN_EMAIL` y como secreto una sola opción entre `CRM_ADMIN_PASSWORD` y `CRM_ADMIN_PASSWORD_HASH`. Configurar también `SESSION_SECRET` con una clave aleatoria distinta de la de Gimnasio y estable de al menos 32 caracteres. Conservarla por separado para restaurar los mensajes cifrados.
+4. Definir `CRM_LEADS_ENABLED`. Con `true` se habilita la recepción de consultas con consentimiento y el seguimiento comercial. Con `false` sigue disponible el contacto público por WhatsApp. Mantener `CRM_TRUST_PROXY_HEADERS=false` salvo verificación del proxy.
+5. Usar las variables del proceso de Seenode. Las variables públicas se incorporan al build. Cambiar `NEXT_PUBLIC_SITE_URL` o `SITE_INDEXABLE` requiere volver a compilar. Aplicar cambios privados reinicia el servicio. Consultar [operación del panel](crm.md) para rotar contraseñas y vincular el teléfono.
 
-Abrir los logs de build y runtime, esperar el estado activo y comprobar la URL. Auto-deploy está desactivado por defecto; puede activarse en Settings para la rama elegida después de revisar el flujo. La CI valida el código y no despliega ni compra servicios.
+El almacenamiento del contenedor es efímero. SQLite se conserva para desarrollo mediante `pnpm admin:local`. Con `DATABASE_URL` configurada el servicio usa PostgreSQL. No hay sincronización automática entre almacenes. El fallo de PostgreSQL puede impedir el acceso al panel, al inventario y a las visitas. Los textos de páginas se sirven desde la última lectura pública disponible o los textos iniciales.
 
-## Variables y producción
+## Antes y después del despliegue
 
-El 3 de octubre de 2026 el usuario autorizó conectar el dominio de Wix a Seenode. La dirección principal de producción es `https://www.comunidadkiryus.org`: configurar `NEXT_PUBLIC_SITE_URL` con esa URL y `SITE_INDEXABLE=true`, y reconstruir. Las comprobaciones `test:routes` validan ahora tanto producción como vista previa según estas dos variables. En producción, el dominio raíz redirige permanentemente a `www`, conservando ruta y parámetros; el enlace técnico de Seenode continúa disponible.
+1. Revisar el commit y los resultados de [GitHub Actions](https://github.com/gabolaurav123/Kiryus-Web/actions). La CI comprueba instalación congelada, tipos, lint, pruebas, build, rutas y CRM. No publica en Seenode. Para repetir los controles locales con un origen HTTPS de prueba, seguir el [README](../README.md).
+2. Respaldar el esquema `kiryus` antes de cambios de estructura. Ensayar las restauraciones en una base aislada con credenciales de prueba. No restaurar toda la instancia sobre la base compartida. Una vista previa necesita su propia base de pruebas, una URL HTTPS exclusiva, `SITE_INDEXABLE=false` y ningún teléfono de producción vinculado.
+3. Desplegar el commit elegido en el servicio existente y revisar build y arranque. El build intenta preparar [DB-IP Country Lite](https://db-ip.com/) localmente. Si el mapa no se descarga, el servicio sigue disponible y los informes pueden mostrar ubicaciones sin determinar.
+4. Comprobar el commit activo, navegación móvil y de escritorio, estado HTTP de portada, blog, formularios y recursos, y redirecciones antiguas. Revisar HTTPS, canonical, robots y sitemap. El dominio raíz debe redirigir a `www` conservando rutas y parámetros. Los cambios de aplicación no requieren modificar el dominio ni los registros DNS.
+5. Confirmar que `/admin` exige una sesión y que las API privadas rechazan accesos sin permisos. Iniciar sesión en el dominio principal. Verificar el acceso a cuentas, contenido, inventario, ventas, visitantes y WhatsApp. Usar registros de prueba y ventas ficticias únicamente en un entorno aislado. Para el QR la persona autorizada debe escanear desde el teléfono de la comunidad.
+6. Registrar commit, fecha y comprobaciones realizadas. Si hay una regresión, desplegar la última versión compatible con el esquema existente y verificar de nuevo. Conservar `DATABASE_URL` y `SESSION_SECRET`. Evitar publicar logs con secretos, contactos o mensajes.
 
-El panel de Seenode ofrece explícitamente estas dos opciones DNS para el servicio `975066`: `A` raíz a `94.237.83.139` y `CNAME www` a `up-de-fra1-k8s-1.apps.run-on-seenode.com`. La dirección A procede del panel; no se deduce resolviendo el CNAME. Mantener Wix como administrador del dominio y DNS (`ns0.wixdns.net` y `ns1.wixdns.net`), reemplazar únicamente los registros web y verificar HTTPS para ambos nombres. No cancelar el dominio ni cambiar sus servidores de nombres. La configuración deseada no acredita por sí sola propagación o certificados: comprobar ambos en cada traslado.
+## Dominio
 
-Las variables están disponibles en build y ejecución. **Apply changes** en Seenode reinicia la imagen existente sin reconstruir Git. Al cambiar `NEXT_PUBLIC_SITE_URL`, cualquier `NEXT_PUBLIC_*` o un valor utilizado para generar páginas durante el build, realizar un nuevo despliegue del commit revisado. Next.js incorpora las variables públicas al código generado.
+Wix administra el dominio y el DNS. En la migración del 3 de octubre de 2026, el panel de Seenode del servicio `975066` indicaba un registro A en la raíz hacia `94.237.83.139` y un CNAME en `www` hacia `up-de-fra1-k8s-1.apps.run-on-seenode.com`. Es un registro histórico. Para cualquier migración futura, contrastar los destinos con el panel vigente y preservar los registros de correo y otros servicios. Consultar el [plan de migración](migration-plan.md).
 
-La migración al dominio definitivo autorizada el 3 de octubre de 2026 requiere:
+## Artículos de archivo en MDX
 
-1. Configurar `NEXT_PUBLIC_SITE_URL` con el dominio HTTPS definitivo y revisar canonical y metadatos sociales.
-2. Configurar `SITE_INDEXABLE=true` y reconstruir. Revisar `robots.txt`, `sitemap.xml` y las etiquetas robots.
-3. Configurar el dominio en Seenode y aplicar únicamente los registros DNS que indique el proveedor; esperar verificación de dominio y TLS.
-4. Comprobar las redirecciones de sedes antiguas, incluida la variante con ñ, y las rutas nuevas.
-5. Verificar todas las páginas, imágenes, navegación móvil y formulario sin enviar consultas de prueba a la comunidad.
-
-El filesystem del servicio es efímero. Git conserva el contenido inicial. Las cuentas, los borradores y las revisiones del panel necesitan almacenamiento persistente para sobrevivir a los despliegues.
-
-## Activar el panel del equipo con un volumen
-
-El 1 de octubre de 2026 se verificó en el diálogo de Seenode el volumen mínimo de **5 GB por US$2,50/mes**. Unido a Basic, el total de Kiryus sería **US$6,50/mes**, con una sola réplica. El límite anterior era US$4/mes: no contratar el volumen hasta recibir la ampliación del límite. Su aprobación y creación se registrarán por separado.
-
-1. Adjuntar el volumen de 5 GB a `/data`. Su creación provoca una interrupción breve.
-2. Configurar `CRM_DATA_DIR=/data/kiryus-crm`, `CRM_ADMIN_EMAIL` con el correo responsable y `CRM_ADMIN_PASSWORD_HASH` generado localmente con `node scripts/hash-crm-password.mjs`. El responsable conserva su contraseña; nunca subirla a Git. Mantener `NEXT_PUBLIC_SITE_URL` igual al dominio principal del entorno (`https://www.comunidadkiryus.org` en producción) y una réplica.
-3. Mantener `CRM_LEADS_ENABLED=false` para que las consultas públicas continúen por WhatsApp. Aplicar la configuración y desplegar el commit revisado.
-4. Abrir `/admin`, iniciar sesión y comprobar las cuentas y el ciclo de borrador, vista previa y publicación. Verificar que los cambios sobreviven a un nuevo despliegue. Utilizar un entorno de prueba para las publicaciones de ensayo.
-5. Mantener backups restringidos y probar restauraciones según [crm.md](crm.md). No hay backup externo automático contratado.
-
-La prueba automatizada `pnpm test:crm` arranca el servidor de producción en 3102 con credenciales aleatorias y una base temporal, verifica persistencia tras reinicio y limpia exclusivamente su directorio de prueba. La CI también la ejecuta.
-
-## Publicar artículos reales
-
-Los archivos editoriales se guardan en `src/content/articles/`. `src/lib/articles.ts` ofrece un adaptador de archivos con un contrato que puede implementarse con un CMS más adelante. El listado, las recomendaciones, las rutas y el sitemap consultan exclusivamente `status: published`.
-
-La búsqueda por título/resumen y el selector de categorías aparecen solamente cuando existen artículos publicados. Usan un formulario GET y renderizado de servidor; funcionan sin JavaScript. Un resultado vacío conserva los filtros y ofrece volver al listado completo.
+Las publicaciones del panel usan fichas de PostgreSQL y aparecen al publicarse. Los artículos de archivo se mantienen en `src/content/articles/` y pasan por `src/lib/articles.ts`. Solo los MDX aprobados con `status: published` se incluyen en la web pública. El borrador de ejemplo debe permanecer en `draft`.
 
 `borrador-editorial.mdx` es una plantilla interna. Permanece en `draft`, no aparece públicamente y su URL devuelve 404. Crear un archivo nuevo llamado exactamente como su slug. Su frontmatter publicado debe contener:
 
@@ -96,26 +63,6 @@ Campos opcionales: `aldea` (`argentina` o `colombia`), `legacy: espana` para mat
 
 La fecha debe ser una cadena entre comillas y existir en el calendario. La fecha de modificación no puede preceder a la publicación. El cuerpo empieza con títulos `##`, porque la plantilla de lectura ya presenta un H1.
 
-MDX se compila únicamente desde archivos editoriales confiables y revisados. No utilizar texto del formulario, contenido de visitantes, URLs remotas ni imports dinámicos como fuente MDX. La compilación bloquea expresiones JavaScript. No incluir secretos en el frontmatter ni en el cuerpo. Un CMS futuro debe mantener esta frontera de confianza y el filtrado de borradores.
+MDX se compila únicamente desde archivos editoriales confiables y revisados. No utilizar texto del formulario, contenido de visitantes, URLs remotas ni imports dinámicos como fuente MDX. La compilación bloquea expresiones JavaScript. No incluir secretos en el frontmatter ni en el cuerpo. Los textos ingresados en el panel se almacenan por separado y no se compilan como MDX.
 
-Después de la aprobación editorial, cambiar a `status: published`, ejecutar las comprobaciones, revisar la página y desplegar. Las rutas se generan durante el build: cada alta, baja o cambio de slug requiere reconstrucción. Al retirar un artículo, revisar enlaces y decidir una redirección editorial cuando exista un destino adecuado.
-
-## Comprobaciones de despliegue
-
-- Instalación congelada, tipos, lint, pruebas y build completados.
-- Blog vacío sin artículos de ejemplo publicados; borrador e inexistente responden 404.
-- Con `SITE_INDEXABLE=false`, robots bloqueados y sitemap sin URLs.
-- Metadatos y sitemap utilizan la URL pública configurada.
-- Servidor accesible por el puerto configurado; recursos sin 404 y rutas sin errores.
-- Revisión visual de móvil/escritorio y contactos realizada sin enviar solicitudes reales.
-
-Registrar resultados efectivos y el commit desplegado en la documentación de verificación. No presentar esta lista como comprobada hasta ejecutar los pasos.
-
-## Fuentes oficiales
-
-- [Next.js en Seenode](https://seenode.com/docs/frameworks/javascript/nextjs)
-- [Puertos](https://seenode.com/docs/deploy/port)
-- [Variables](https://seenode.com/docs/configure/environment-variables)
-- [Runtimes](https://seenode.com/docs/reference/runtimes)
-- [Precios](https://seenode.com/pricing)
-- [Variables y self-hosting de Next.js](https://nextjs.org/docs/app/guides/self-hosting)
+Después de la aprobación editorial, cambiar a `status: published`, ejecutar las comprobaciones, revisar la página y desplegar. Cada alta, baja o cambio de slug MDX requiere un nuevo build. Al retirar un artículo, revisar enlaces y decidir una redirección editorial cuando exista un destino adecuado.

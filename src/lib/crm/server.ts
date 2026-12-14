@@ -3,16 +3,28 @@ import { isAbsolute, resolve } from "node:path";
 import { NextResponse } from "next/server";
 import { CrmError, CrmStore, SESSION_COOKIE, fingerprint, isPasswordHash } from "./core";
 import { assertSameOrigin, readCookie } from "./http";
+import { ownerPasswordHash } from "./credentials";
+import { isPostgresConfigured } from "../postgres";
+import { openPostgresCrm } from "./postgres-store";
 
 const PRIVATE_HEADERS = { "Cache-Control": "no-store, private", "X-Robots-Tag": "noindex, nofollow", "X-Content-Type-Options": "nosniff" };
+
+let bootHash: { key: string; value: string } | undefined;
+function configuredHash(email: string) {
+  const password = process.env.CRM_ADMIN_PASSWORD;
+  if (!password) return process.env.CRM_ADMIN_PASSWORD_HASH || "";
+  const key = fingerprint(email + ":" + password);
+  if (bootHash?.key !== key) bootHash = { key, value: ownerPasswordHash(password, email) };
+  return bootHash.value;
+}
 
 function configuration() {
   const production = process.env.NODE_ENV === "production";
   const directory = process.env.CRM_DATA_DIR || (!production ? resolve(process.cwd(), ".crm-data") : "");
   const email = (process.env.CRM_ADMIN_EMAIL || "").trim().toLowerCase();
-  const passwordHash = process.env.CRM_ADMIN_PASSWORD_HASH || "";
+  const passwordHash = configuredHash(email);
   const publicUrl = process.env.NEXT_PUBLIC_SITE_URL || (!production ? "http://localhost:3000" : "");
-  if (!directory || !isAbsolute(directory) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !isPasswordHash(passwordHash)) return null;
+  if ((!isPostgresConfigured() && !isAbsolute(directory)) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !isPasswordHash(passwordHash)) return null;
   try {
     const url = new URL(publicUrl);
     if (production && url.protocol !== "https:") return null;
@@ -33,9 +45,22 @@ export function getCrmConfiguration() {
   return config;
 }
 
-const globalCrm = globalThis as typeof globalThis & { __kiryusCrm?: { path: string; version: string; store: CrmStore } };
-export function getCrmStore() {
+const globalCrm = globalThis as typeof globalThis & {
+  __kiryusCrm?: { path: string; version: string; store: CrmStore };
+  __kiryusPgCrm?: { version: string; store: ReturnType<typeof openPostgresCrm> };
+};
+export async function getCrmStore() {
   const config = getCrmConfiguration();
+  if (isPostgresConfigured()) {
+    if (globalCrm.__kiryusPgCrm?.version !== config.credentialVersion) {
+      const store = openPostgresCrm(config.email, config.passwordHash).catch(error => {
+        if (globalCrm.__kiryusPgCrm?.store === store) globalCrm.__kiryusPgCrm = undefined;
+        throw error;
+      });
+      globalCrm.__kiryusPgCrm = { version: config.credentialVersion, store };
+    }
+    return globalCrm.__kiryusPgCrm.store;
+  }
   const path = resolve(config.directory, "kiryus-crm.sqlite");
   if (!globalCrm.__kiryusCrm || globalCrm.__kiryusCrm.path !== path || globalCrm.__kiryusCrm.version !== config.credentialVersion) {
     const store = new CrmStore(path);
@@ -47,26 +72,38 @@ export function getCrmStore() {
   return globalCrm.__kiryusCrm.store;
 }
 
-export function getCrmSession(token?: string) {
+export async function getCrmSession(token?: string) {
   const config = configuration();
   if (!config || !token) return null;
-  return getCrmStore().team.session(token);
+  return (await getCrmStore()).team.session(token);
 }
 
-export function requireTeam(request: Request) {
-  const session = getCrmSession(readCookie(request, SESSION_COOKIE));
+export async function requireTeam(request: Request) {
+  const session = await getCrmSession(readCookie(request, SESSION_COOKIE));
   if (!session) throw new CrmError(401, "Inicia sesión para acceder al panel.");
   return session;
 }
 
-export function requireAdmin(request: Request) {
-  const session = requireTeam(request);
+export async function requireAdmin(request: Request) {
+  const session = await requireTeam(request);
   if (session.role !== "admin") throw new CrmError(403, "Necesitas una cuenta administradora.");
   return session;
 }
 
-export function requireLeadsAdmin(request: Request) {
-  const session = requireAdmin(request);
+export async function requireSales(request: Request) {
+  const session = await requireTeam(request);
+  if (session.role === "editor") throw new CrmError(403, "Necesitas acceso a ventas.");
+  return session;
+}
+
+export async function requireEditor(request: Request) {
+  const session = await requireTeam(request);
+  if (session.role === "sales") throw new CrmError(403, "Necesitas acceso editorial.");
+  return session;
+}
+
+export async function requireLeadsAdmin(request: Request, adminOnly = false) {
+  const session = adminOnly ? await requireAdmin(request) : await requireSales(request);
   if (!isCrmConfigured()) throw new CrmError(403, "Las consultas se atienden por WhatsApp.");
   return session;
 }
