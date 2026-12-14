@@ -52,7 +52,7 @@ export function Inventory({ mode, readOnly }: { mode: Mode; readOnly: boolean })
     {editing ? <ItemForm item={editing} options={section.kinds} onSave={save} busy={busy} close={()=>open(null)}/> :
       <section className={s.panel}>
         <div className={s.tools}><label>Buscar<span className={s.search}><Search size={16}/><input type="search" value={query} onChange={e=>setQuery(e.target.value)}/></span></label>
-          {!readOnly && <label>Visibilidad<select value={filter} onChange={e=>setFilter(e.target.value)}><option value="current">Todas las fichas activas</option>{Object.entries(states).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>}
+          {!readOnly && <label>Visibilidad<select value={filter} onChange={e=>setFilter(e.target.value)}><option value="current">Todas excepto papelera</option>{Object.entries(states).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>}
         </div>
         {!result && !error && <p role="status">Cargando…</p>}
         {result && !visible.length && <p className={s.hint}>No hay resultados para esta vista.</p>}
@@ -81,7 +81,7 @@ function ItemForm({item,options,busy,close,onSave}:{item:Item;options:string[];b
     const text = (name:string)=>String(form.get(name)??"");
     const num = (name:string)=>text(name)===""?null:Number(text(name));
     const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement|null;
-    const status = (submitter?.value || "draft") as Item["status"];
+    const status = (submitter?.value || item.status) as Item["status"];
     onSave({...item,kind,status,title:text("title"),summary:text("summary"),body:text("body"),link:text("link"),date:text("date"),location:text("location"),currency:text("currency") || "COP",stock:num("stock"),price:num("price")});
   }
   return <form className={s.panel} onSubmit={submit}>
@@ -89,10 +89,10 @@ function ItemForm({item,options,busy,close,onSave}:{item:Item;options:string[];b
     <fieldset className={s.editorFields} disabled={busy}>
       <label>Tipo<select value={kind} onChange={e=>setKind(e.target.value as Kind)} disabled={item.id===herbalId}>{options.map(key=><option key={key} value={key}>{kinds[key as Kind]}</option>)}</select></label>
       <label>Título<input required name="title" maxLength={150} defaultValue={item.title}/></label>
-      <label>Resumen para la web<textarea name="summary" rows={3} maxLength={480} defaultValue={item.summary}/></label>
+      <label>Resumen para la web (obligatorio al publicar)<textarea name="summary" rows={3} maxLength={480} defaultValue={item.summary}/></label>
       <label>Contenido<textarea name="body" rows={8} maxLength={30000} defaultValue={item.body}/></label>
       {(kind==="evento" || kind==="curso" || kind==="taller") && <div className={s.fields}>
-        <label>Fecha de inicio<input type="date" name="date" defaultValue={item.date}/></label><label>Lugar o modalidad<input name="location" maxLength={200} defaultValue={item.location}/></label>
+        <label>Fecha de inicio{kind==="evento"?" (obligatoria al publicar)":""}<input type="date" name="date" defaultValue={item.date}/></label><label>Lugar o modalidad<input name="location" maxLength={200} defaultValue={item.location}/></label>
       </div>}
       {saleable(kind) && <div className={s.fields}>
         <label>Precio por unidad<input type="number" min="0" max="10000000000" step="0.01" name="price" defaultValue={item.price??""} placeholder="Consultar"/></label>

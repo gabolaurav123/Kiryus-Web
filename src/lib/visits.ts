@@ -122,6 +122,18 @@ export function reportParams(url: string) {
   };
 }
 
+export async function getVisitSummary() {
+  await ready();
+  const [row] = await queryVisits<{ visitors:number; views:number; sessions:number; returning:number }>(`
+    SELECT count(*)::int AS visitors, coalesce(sum(views),0)::int AS views,
+           coalesce(sum(sessions),0)::int AS sessions,
+           count(*) FILTER (WHERE sessions>1)::int AS returning
+    FROM (SELECT visitor, count(*) AS views, count(DISTINCT session_id) AS sessions
+          FROM kiryus_visits WHERE viewed_at >= ((now() AT TIME ZONE '${timeZone}')::date - 13) AT TIME ZONE '${timeZone}'
+          GROUP BY visitor) AS people`);
+  return row;
+}
+
 export async function getVisitReport(url: string): Promise<VisitReport | { journey: Journey[] }> {
   const { days, page, id } = reportParams(url);
   await ready();

@@ -8,7 +8,7 @@ import styles from "./HerbalBook.module.css";
 
 export function HerbalBook({book}:{book:Item}) {
   const checkout = book.link || "https://wa.me/"+siteConfig.whatsapp+"?text="+encodeURIComponent("Hola, quiero consultar por "+book.title);
-  const price = book.price===null ? "Consultar" : new Intl.NumberFormat("es-CO",{style:"currency",currency:book.currency,minimumFractionDigits:0,maximumFractionDigits:2}).format(book.price);
+  const price = book.price===null ? "Consultar" : (book.currency==="EUR"?"€":"$")+new Intl.NumberFormat("es-CO",{maximumFractionDigits:2}).format(book.price);
   return (
     <section id="botiquin-herbal" className={styles.section} aria-labelledby="herbal-title">
       <div className={`container ${styles.inner}`}>

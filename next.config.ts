@@ -14,6 +14,11 @@ const config: NextConfig = {
           }]
         : []),
       {
+        source: "/recursos",
+        destination: "/blog#recursos",
+        permanent: false,
+      },
+      {
         source: "/eventos",
         destination: "/evento",
         permanent: true,

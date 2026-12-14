@@ -39,6 +39,10 @@ try {
   await api("sales",team.editor,null,403);
   await api("catalog",team.sales,{},403);
   await api("users",team.sales,null,403);
+  await api("visitantes?resumen=1",team.sales,null,403);
+  const stats = await api("visitantes?resumen=1",admin);
+  assert.equal(typeof stats.visitors,"number");
+  assert.ok(!("directory" in stats));
   const save=async data=>(await api("catalog",team.editor,data)).item;
   const draft=await save({kind:"curso",id:"",status:"draft",title:randomUUID(),summary:"Curso comunitario",body:"Contenido",currency:"ARS",price:120,stock:2,link:"",date:"",location:""});
   const path="/recursos/"+draft.id;

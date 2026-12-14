@@ -61,12 +61,14 @@ function track(path: string) {
 
 export function VisitTracker() {
   const path = usePathname();
+  // Keep opaque identifiers out of analytics, while still counting each public detail view.
+  const reportPath = /^\/recursos\/[a-f0-9-]{36}$/i.test(path) ? "/recursos" : path;
   const last = useRef("");
   const [pending, setPending] = useState(false);
   useEffect(() => {
     function update() {
       const choice = preference();
-      const eligible = isPublicPath(path) && !new URLSearchParams(location.search).has("vista");
+      const eligible = isPublicPath(reportPath) && !new URLSearchParams(location.search).has("vista");
       setPending(!choice && eligible);
       if (choice !== "on" || !eligible) {
         last.current = "";
@@ -74,7 +76,7 @@ export function VisitTracker() {
       }
       if (last.current !== path) {
         last.current = path;
-        track(path);
+        track(reportPath);
       }
     }
     function changed(event: StorageEvent) {
@@ -88,8 +90,8 @@ export function VisitTracker() {
       window.removeEventListener(preferenceEvent, update);
       window.removeEventListener("storage", changed);
     };
-  }, [path]);
-  if (!pending || !isPublicPath(path) || path === "/privacidad" || path === "/cookies") return null;
+  }, [path,reportPath]);
+  if (!pending || !isPublicPath(reportPath) || path === "/privacidad" || path === "/cookies") return null;
   return <aside className="visit-choice" aria-label="Preferencias de privacidad">
     <p>¿Nos permites medir las visitas para mejorar la web? <a href="/privacidad#medicion">Cómo funciona</a></p>
     <div>

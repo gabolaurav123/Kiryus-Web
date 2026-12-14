@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { TeamRole } from "@/lib/crm/types";
-import { ChartNoAxesCombined, ShoppingBag, Package, ArrowUpRight, FilePenLine, MessagesSquare, UsersRound } from "lucide-react";
+import { Newspaper, CalendarDays, ChartNoAxesCombined, ShoppingBag, Package, ArrowUpRight, FilePenLine, MessagesSquare, UsersRound, Eye, Repeat, MousePointerClick } from "lucide-react";
 import type { CmsPage } from "@/lib/cms/types";
 import { formatTime, useAdminData } from "./admin-request";
 import s from "./Studio.module.css";
@@ -11,16 +11,34 @@ export function Overview({ role, leadsEnabled }: { role: TeamRole; leadsEnabled:
   const admin = role === "admin";
   return <>
     <header className={s.pageHead}><p>Comunidad Kiryus</p><h1>Resumen</h1></header>
+    {admin && <QuickReport/>}
     <div className={s.cards}>
-      {admin && <Link href="/admin/visitantes" className={s.primaryCard}><ChartNoAxesCombined/><h2>Visitantes</h2><p>Actividad, fuentes de tráfico y recorridos.</p><ArrowUpRight size={20}/></Link>}
       {role !== "sales" && <Link href="/admin/contenido" className={s.card}><FilePenLine/><h2>Editar la web</h2><p>Páginas, borradores y versiones.</p><ArrowUpRight size={20}/></Link>}
       {role !== "editor" && leadsEnabled && <Link href="/admin/consultas" className={s.card}><MessagesSquare/><h2>Leads y seguimiento</h2><p>Consultas y próximos pasos.</p><ArrowUpRight size={20}/></Link>}
+      {role !== "sales" && <Link href="/admin/publicaciones" className={s.card}><Newspaper/><h2>Publicaciones</h2><p>Historias y secciones de inicio.</p><ArrowUpRight size={20}/></Link>}
+      {role !== "sales" && <Link href="/admin/eventos" className={s.card}><CalendarDays/><h2>Eventos</h2><p>Fechas, lugares e inscripciones.</p><ArrowUpRight size={20}/></Link>}
       <Link href="/admin/inventario" className={s.card}><Package/><h2>Inventario</h2><p>E-books, cursos, talleres y planes.</p><ArrowUpRight size={20}/></Link>
       {role !== "editor" && <Link href="/admin/ventas" className={s.card}><ShoppingBag/><h2>Ventas</h2><p>Registrá una venta o consultá el historial.</p><ArrowUpRight size={20}/></Link>}
-      {admin && <Link href="/admin/usuarios" className={s.card}><UsersRound/><h2>Equipo y vendedores</h2><p>Cuentas, permisos y accesos.</p><ArrowUpRight size={20}/></Link>}
     </div>
     {role !== "sales" && <Activity/>}
   </>;
+}
+function QuickReport() {
+  const {result,error,reload} = useAdminData<{visitors:number;views:number;sessions:number;returning:number}>("/api/admin/visitantes?resumen=1");
+  const metrics = [
+    {label:"Visitantes",Icon:UsersRound,value:result?.visitors},
+    {label:"Sesiones",Icon:MousePointerClick,value:result?.sessions},
+    {label:"Páginas vistas",Icon:Eye,value:result?.views},
+    {label:"Recurrentes",Icon:Repeat,value:result?.returning},
+  ];
+  return <section className={s.quick} aria-label="Actividad del sitio">
+    <div className={s.headRow}><h2><ChartNoAxesCombined size={19}/> Últimos 14 días</h2>
+      <Link href="/admin/visitantes">Ver informe y directorio <ArrowUpRight size={16}/></Link>
+    </div>
+    {error ? <p role="alert" className={s.error}>{error} <button onClick={reload}>Reintentar</button></p> :
+    <dl>{metrics.map(({label,Icon,value})=><div key={label}><dt><Icon size={17}/>{label}</dt><dd>{value?.toLocaleString("es-AR")??"…"}</dd></div>)}</dl>}
+    {result?.views===0 && <p>Se cuentan las visitas de quienes aceptan compartir estadísticas.</p>}
+  </section>;
 }
 function Activity() {
   const { result, error, reload } = useAdminData<{ pages: CmsPage[] }>("/api/admin/content");

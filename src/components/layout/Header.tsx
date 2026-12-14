@@ -25,14 +25,13 @@ const communityLinks: Destination[] = [
 ];
 const exploreLinks: Destination[] = [
   { href: "/", label: "Inicio" },
-  { href: "/blog#recursos", label: "Recursos y e-books" },
   { href: "/regeneracion", label: "Regeneración" },
   { href: "/blog", label: "Cuaderno y recursos" },
   { href: "/contacto", label: "Contacto" },
   { href: "/involucrate", label: "Participar" },
 ];
 const desktopCommunityLinks: Destination[] = [
-  ...communityLinks,
+  ...communityLinks.filter(item=>item.href!=="/evento"),
   { href: "/contacto", label: "Contacto", detail: "Empecemos una conversación" },
   { href: "/involucrate", label: "Participar", detail: "Encuentra tu forma de acercarte" },
 ];
@@ -145,8 +144,8 @@ export function Header() {
           <Dropdown label="Aldeas" items={villageLinks} id="villages-menu" pathname={pathname} />
           <Dropdown label="Comunidad" items={desktopCommunityLinks} id="community-menu" pathname={pathname} />
           <Link className={styles.navLink} href="/regeneracion" aria-current={pathname === "/regeneracion" ? "page" : undefined}>Regeneración</Link>
-          <Link className={styles.navLink} href="/blog" aria-current={pathname === "/blog" ? "page" : pathname.startsWith("/blog/") ? "location" : undefined}>Cuaderno</Link>
-          <Link className={styles.navLink} href="/blog#recursos">Recursos</Link>
+          <Link className={styles.navLink} href="/blog" aria-current={pathname === "/blog" ? "page" : pathname.startsWith("/blog/") ? "location" : undefined}>Cuaderno y recursos</Link>
+          <Link className={styles.navLink} href="/evento" aria-current={pathname==="/evento"?"page":undefined}>Eventos</Link>
         </nav>
         <div className={styles.headerActions}>
           <Link className={styles.participate} href="/involucrate" aria-current={pathname === "/involucrate" ? "page" : undefined}>Participar<ArrowUpRight size={17} aria-hidden="true" /></Link>
@@ -157,7 +156,6 @@ export function Header() {
         <nav className={styles.fallbackNav} aria-label="Explorar Kiryus sin JavaScript">
           {[
             { href: "/evento", label: "Eventos" },
-            { href: "/blog#recursos", label: "Recursos y e-books" },
             { href: "/aldeas", label: "Aldeas" },
             { href: "/vida-en-comunidad", label: "Vida en comunidad" },
             { href: "/regeneracion", label: "Regeneración" },
