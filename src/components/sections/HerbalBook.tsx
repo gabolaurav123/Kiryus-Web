@@ -1,4 +1,4 @@
-import { ArrowUpRight, BookOpen, Leaf } from "lucide-react";
+import { ArrowUpRight, BookOpen, Gift, Leaf } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
 import { Photo } from "@/components/ui/Photo";
 import { herbalBook } from "@/content/botiquin-herbal";
@@ -16,6 +16,7 @@ export function HerbalBook({book}:{book:Item}) {
           <Photo image={herbalBook.image} quality={85} sizes="(max-width: 760px) 90vw, (max-width: 1100px) 44vw, 520px" />
         </Reveal>
         <Reveal className={styles.copy} delay={0.08}>
+          <p className={styles.gift}><Gift size={18} aria-hidden="true" />Una idea para regalar en estas fiestas</p>
           <p className={styles.eyebrow}><Leaf size={16} aria-hidden="true" /> SABERES QUE TE ACOMPAÑAN</p>
           <h2 id="herbal-title">{book.title===herbalBook.name?<>Botiquín<br /><em>Herbal.</em></>:book.title}</h2>
           <p className={styles.lead}>{book.summary}</p>

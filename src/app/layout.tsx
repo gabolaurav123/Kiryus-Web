@@ -3,6 +3,7 @@ import "@fontsource-variable/fraunces";
 import "@fontsource-variable/manrope";
 import "./globals.css";
 import "./refresh.css";
+import "./navidad.css";
 import "./visit-tracker.css";
 import { VisitTracker } from "@/components/VisitTracker";
 import { Header } from "@/components/layout/Header";

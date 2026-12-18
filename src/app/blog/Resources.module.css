@@ -16,3 +16,12 @@
 .card:first-child:focus-visible { outline-color:var(--lime); outline-offset:-5px; }
 @media(max-width:900px) { .grid { grid-template-columns:1fr; } .card { padding:24px; } .card h3 { margin-top:20px; } .heading { display:block; } .heading p { margin-top:12px; } }
 @media(prefers-reduced-motion:reduce) { .card:hover { transform:none; } }
+@media screen {
+  :global(body:has(header [data-advent])) .card {border-color:#dbbc87;background:#fffdf6;box-shadow:0 8px 23px #6334180b}
+  :global(body:has(header [data-advent])) .card:first-child {
+    background:var(--winter-stars) top right/154px no-repeat,linear-gradient(130deg,#6d1827,#852d2c);
+    border-color:#c39c53;
+  }
+  :global(body:has(header [data-advent])) .card:hover {border-color:#8f2936}
+  :global(body:has(header [data-advent])) .heading h2 {color:#74222c}
+}

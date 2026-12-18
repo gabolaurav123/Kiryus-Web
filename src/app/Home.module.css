@@ -169,3 +169,50 @@
 .eventBanner > span:last-child { display:flex; align-items:center; gap:12px; white-space:nowrap; font-size:12px; font-weight:800; }
 .eventBanner:hover { background:#cfdeb0; }
 @media(max-width:700px) { .eventBanner { padding:15px 20px; } .eventBanner strong { font-size:9px; } .eventBanner > span:first-child > span { font-size:9px; line-height:1.6; } .eventBanner > span:last-child { font-size:10px; gap:5px; } }
+@media screen {
+  :global(body:has(header [data-advent])) .hero {
+    box-shadow:0 0 0 1px #cda464;
+  }
+  :global(body:has(header [data-advent])) .hero h1 .accent {color:#ffdc93}
+  :global(body:has(header [data-advent])) .heroFooter>a {margin-right:clamp(0px,calc((1440px - 100vw)/2),52px)}
+  :global(body:has(header [data-advent])) .circleArrow {background:var(--winter-gold)}
+  :global(body:has(header [data-advent])) .heroStory span,
+  :global(body:has(header [data-advent])) .hero .tag {color:#ffebbd}
+  :global(body:has(header [data-advent])) .heroActions :global(.button-light),
+  :global(body:has(header [data-advent])) .hero .locationDot,
+  :global(body:has(header [data-advent])) .tag>span {background:#ffdb93;border-color:#ffdb93}
+  :global(body:has(header [data-advent])) .heroActions :global(.button-light:hover) {background:#ffedb9}
+  :global(body:has(header [data-advent])) .pathNav>a>svg,
+  :global(body:has(header [data-advent])) .sectionHeading h2 em,
+  :global(body:has(header [data-advent])) .discoveryHeading h2 em {color:var(--winter-claret)}
+  :global(body:has(header [data-advent])) .territories {
+    background:var(--winter-flourish) center 10px/clamp(150px,18vw,258px) auto no-repeat;
+  }
+  :global(body:has(header [data-advent])) .village {
+    box-shadow:0 0 0 1px #bc9851,0 9px 26px #58311b15;
+  }
+  :global(body:has(header [data-advent])) .village::after {
+    content:"";pointer-events:none;position:absolute;top:-5px;right:-6px;
+    width:clamp(104px,11vw,153px);aspect-ratio:1;transform:scaleX(-1);
+    background:var(--winter-corner) center/contain no-repeat;
+    filter:drop-shadow(0 3px 5px #33140e55);
+  }
+  :global(body:has(header [data-advent])) .villageStatus>span {background:var(--winter-gold)}
+  :global(body:has(header [data-advent])) .discovery {
+    background:var(--winter-stars) 75% top/390px auto no-repeat,var(--winter-paper);
+    border-top:1px solid #e6cf9c;
+  }
+  :global(body:has(header [data-advent])) .impactCard .colorCard {
+    background:linear-gradient(125deg,#f6d994,#ffe9bd);color:#501a21;
+  }
+  :global(body:has(header [data-advent])) .networkCard .colorCard {
+    background:var(--winter-stars) top right/158px no-repeat,#661c27;
+  }
+  :global(body:has(header [data-advent])) .sectionHeading :global(.eyebrow),
+  :global(body:has(header [data-advent])) .discoveryHeading :global(.eyebrow) {letter-spacing:.15em}
+}
+@media screen and (max-width:700px) {
+  :global(body:has(header [data-advent])) .territories {padding-top:52px}
+  :global(body:has(header [data-advent])) .heroFooter>a {margin-right:40px}
+  :global(body:has(header [data-advent])) .village::after {width:97px}
+}

@@ -66,7 +66,7 @@ const motes = [[9,8],[35,12],[46,31],[61,11],[54,45],[48,64],[68,31],[76,7],[65,
 export function Season({place="brand"}:{place?:"brand"|"landscape"|"footer"}) {
   const season = useSyncExternalStore(watch, holidays, () => "");
   if (!season) return null;
-  if (place === "brand") return <span className={s.brand} aria-hidden="true"><Sprig/></span>;
+  if (place === "brand") return <span className={s.brand} data-advent={season} aria-hidden="true"><Sprig/></span>;
   if (place === "footer") return <div className={s.goodwill}>
     <Sprig/><span>Que estas fiestas nos encuentren en comunidad.</span><Sprig/>
   </div>;

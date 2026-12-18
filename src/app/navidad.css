@@ -1,0 +1,109 @@
+/* The public masthead owns the calendar. Its absence keeps all private screens unchanged. */
+@media screen {
+  body:has(header [data-advent]) {
+    --winter-claret:#852333;
+    --winter-gold:#f3d290;
+    --winter-ivory:#fff8e9;
+    --winter-brass:#b78c47;
+    --winter-green:#12382c;
+    --winter-corner:url("/images/navidad-ramas.webp");
+    --winter-flourish:url("/images/navidad-ramita.svg");
+    --winter-stars:url("/images/navidad-estrellas.svg");
+    --winter-sky:linear-gradient(120deg,#092d24 10%,#164934 85%,#24503b);
+    --winter-paper:linear-gradient(110deg,#f6efdf,#fff9ed 55%,#f4ead3);
+    background:var(--winter-ivory);
+  }
+  body:has(header [data-advent]) main {
+    --lime:#f8da9a;
+    --cream:var(--winter-ivory);
+    --salvia:#f7e5bf;
+    --line:#dfceaf;
+    --terra:#8b2731;
+    & .eyebrow:not(.village-card-content .eyebrow, .contact-channels .eyebrow, .principles-section .eyebrow, .network-countries .eyebrow) {
+      color:var(--winter-claret);font-weight:750;
+    }
+    & :is(.page-hero,.village-hero-copy,.story-grid,.section-heading,.about-copy,.contact-help,.other-villages) .eyebrow::before,
+    & .prose.legal-page::before {
+      content:"";display:inline-block;width:86px;height:23px;margin-right:11px;
+      background:var(--winter-flourish) 94% center/160px auto no-repeat;vertical-align:middle;
+    }
+    & :is(.page-hero,.village-hero,.story-grid,.section-heading,.about-copy,.contact-help,.other-villages) :is(h1,h2) em {
+      color:var(--winter-claret);
+    }
+    & .page-hero {
+      position:relative;isolation:isolate;
+      background:radial-gradient(ellipse at 78% 6%,#f8dfa158,transparent 62%);
+    }
+    & .page-hero::before {
+      content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;
+      background:var(--winter-stars) right 14% top -32px/360px auto no-repeat;opacity:.67;
+    }
+    & .page-hero::after {
+      content:"";position:absolute;top:0;right:0;pointer-events:none;
+      transform:scaleX(-1);width:clamp(150px,16vw,226px);aspect-ratio:1;
+      background:var(--winter-corner) left top/contain no-repeat;
+      filter:drop-shadow(0 5px 5px #56320a24);
+    }
+    & .page-hero:not(.container)::after {right:max(20px,calc(50% - 640px))}
+    & .page-hero-grid > p {padding-right:clamp(22px,4vw,85px)}
+    & .page-hero:not(:has(.page-hero-grid)) h1 {max-width:77%}
+    & .page-hero-grid {align-items:end}
+    & .page-hero-grid h1 {text-wrap:balance}
+    & .page-hero-intro {max-width:min(68%,650px)}
+    & .page-hero:not(:has(.page-hero-grid)) .eyebrow {max-width:70%}
+    & .village-hero-photo,& .contact-photo,& .legacy-section .about-grid,& .village-card {
+      position:relative;
+      box-shadow:0 0 0 1px #b7863891,0 12px 38px #6e401112;
+    }
+    & .village-hero-photo::after, & .contact-photo::after {
+      content:"";position:absolute;top:-9px;left:-9px;pointer-events:none;
+      width:clamp(122px,13vw,197px);aspect-ratio:1;
+      background:var(--winter-corner) center /contain no-repeat;
+      filter:drop-shadow(0 4px 7px #160b0477);
+    }
+    & .village-card-content>.eyebrow {background:#f7e7c9;color:var(--winter-claret)!important}
+    & .village-practices, & .village-visit, & .legacy-section .about-grid, & .blog-empty, & .empty-state {
+      background:var(--winter-stars) right -50px top -9px/280px no-repeat,var(--winter-paper);
+      border-block:1px solid #dfceaf;
+    }
+    & .village-visit .visit-grid, & .village-practices .container {position:relative}
+    & .directory-note {border-color:#c8a772;background:var(--winter-flourish) center top/133px auto no-repeat}
+    & .article-page::before {
+      content:"";display:block;height:38px;width:min(210px,80%);margin:6px auto 18px;
+      background:var(--winter-flourish) center/contain no-repeat;
+    }
+    & .contact-channels>a, & .participation-card, & .form-layout form {border-color:#dccbad;box-shadow:0 8px 25px #5533120c}
+    & .contact-channels>a:first-child {background:#ffedc2}
+    & .contact-channels>a {padding-inline:16px}
+    & .contact-channels h2 {overflow-wrap:anywhere}
+    & .contact-channels>a:hover {border-color:#bf984e}
+    & .form-layout form {
+      background-image:var(--winter-flourish);
+      background-position:center 8px;background-size:120px auto;background-repeat:no-repeat;
+      padding-top:40px;
+    }
+    & .button-light {background:var(--winter-gold);border-color:var(--winter-gold)}
+    & .button-light:hover {background:#ffecbf}
+    & .button-outline:hover {color:var(--winter-ivory);background:var(--winter-claret);border-color:var(--winter-claret)}
+  }
+  body:has(header [data-advent]) footer:has(a[href="/aldeas"]) {
+    background:var(--winter-stars) left -85px top -20px/304px no-repeat,var(--winter-stars) right -65px top/306px no-repeat,#0a2b23;
+  }
+}
+@media screen and (min-width:761px) and (max-width:1100px){
+  body:has(header [data-advent]) main .page-hero::after {width:132px}
+  body:has(header [data-advent]) main .page-hero-grid>p {padding-right:0;padding-top:26px}
+}
+@media screen and (max-width:760px){
+  body:has(header [data-advent]) main {
+    & .page-hero::after {width:clamp(72px,18vw,115px)}
+    & .page-hero .eyebrow {max-width:76%;font-size:10px;line-height:1.6}
+    & .page-hero .eyebrow::before {width:38px;margin-right:5px;background-size:93px auto}
+    & .page-hero-grid>p {padding:0}
+    & .contact-channels>a {padding-inline:7px}
+    & .page-hero::before {opacity:.36}
+    & .page-hero:not(:has(.page-hero-grid)) h1,& .page-hero-intro {max-width:100%}
+    & .page-hero:not(:has(.page-hero-grid)) h1 {margin-top:30px}
+    & .village-hero-photo::after,& .contact-photo::after {width:114px}
+  }
+}

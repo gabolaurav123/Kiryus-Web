@@ -77,3 +77,9 @@
 @media (max-width:360px) { .brand {display:none;} .mobile {--size:clamp(67px,calc(100vw - 251px),82px);} }
 @media (prefers-reduced-motion:reduce){.wreath,.star,.bells,.motes i,.glint {animation:none;} .motes i{opacity:.4;} }
 @media print { .landscape,.brand,.goodwill {display:none;} }
+.brand {top:-3px;right:-38px;display:block;width:49px}
+.goodwill {font-size:clamp(24px,2.4vw,36px);padding-block:42px}
+@media (max-width:1100px) { .brand{width:33px;right:-24px;top:-2px} }
+@media (max-width:390px) { .brand{width:25px;right:-16px} .goodwill{font-size:20px} }
+@media (max-width:354px) { .brand{display:none} }
+@media print { .brand{display:none} }

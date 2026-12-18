@@ -25,3 +25,18 @@
 @media(max-width:950px) { .finder { gap:30px; grid-template-columns:.8fr 1.2fr; } .surface { padding:22px; } .options { grid-template-columns:1fr 1fr; } .option>span { min-height:56px; flex-direction:row; padding:12px 8px; } .destination { grid-template-columns:1fr; gap:10px; } }
 @media(max-width:700px) { .finder { grid-template-columns:1fr; padding-block:40px; gap:24px; } .intro>p:last-child { max-width:100%; margin-top:15px; font-size:14px; } .intro h2 { font-size:36px; } .surface { padding:20px; border-radius:18px; } .result p { min-height:0; } }
 @media(prefers-reduced-motion:reduce) { .option>span { transition:none; } }
+@media screen {
+  :global(body:has(header [data-advent])) .intro h2 em {color:var(--winter-claret)}
+  :global(body:has(header [data-advent])) .intro::before {
+    content:"";display:block;margin:0 0 22px;
+    width:160px;height:26px;background:var(--winter-flourish) center/contain no-repeat;
+  }
+  :global(body:has(header [data-advent])) .surface {
+    background:linear-gradient(135deg,#fffdf8,#fffaee);border-color:#c6a161;
+    box-shadow:0 10px 32px #75440a0d,inset 0 0 0 4px #fff9ed,inset 0 0 0 5px #e6c68c80;
+  }
+  :global(body:has(header [data-advent])) .cta {background:#852333;color:#fff7de}
+  :global(body:has(header [data-advent])) .cta:hover {background:#68202c}
+  :global(body:has(header [data-advent])) .cta svg {color:#ffda8a}
+  :global(body:has(header [data-advent])) .option input:checked+span {background:var(--winter-green);border-color:var(--winter-green)}
+}

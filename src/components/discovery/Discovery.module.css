@@ -692,3 +692,42 @@
     transform: none;
   }
 }
+@media screen {
+  :global(body:has(header [data-advent])) .page {
+    --discovery-paper:#fff8ea;--discovery-lime:#ffdc96;
+    background:linear-gradient(180deg,#f9efdf,#fffbf0 42%,#faf1df);
+  }
+  :global(body:has(header [data-advent])) .hero {box-shadow:0 0 0 1px #c7984b,0 13px 36px #3f170814}
+  :global(body:has(header [data-advent])) .hero::after {
+    content:"";position:absolute;right:-9px;top:-8px;width:clamp(171px,19vw,295px);aspect-ratio:1;pointer-events:none;
+    transform:scaleX(-1);background:var(--winter-corner) center/contain no-repeat;
+    filter:drop-shadow(0 6px 6px #28130655);
+  }
+  :global(body:has(header [data-advent])) .heroShade {
+    background:var(--winter-stars) right -30px top/35% auto no-repeat,
+      linear-gradient(92deg,#071f18ed,#0c241990 56%,transparent),linear-gradient(0deg,#111b16aa,transparent 72%);
+  }
+  :global(body:has(header [data-advent])) .kicker {color:var(--winter-claret)}
+  :global(body:has(header [data-advent])) .kicker::before {
+    content:"";display:inline-block;background:var(--winter-flourish) 95% center/138px auto no-repeat;
+    width:72px;height:22px;margin-right:8px;vertical-align:middle;
+  }
+  :global(body:has(header [data-advent])) .darkPanel {background:var(--winter-stars) top right/305px no-repeat,var(--winter-sky);border:1px solid #c5a362}
+  :global(body:has(header [data-advent])) .darkPanel .kicker {color:#ffde97}
+  :global(body:has(header [data-advent])) .callout {
+    background:var(--winter-stars) right top /220px auto no-repeat,linear-gradient(115deg,#ffe8b9,#edd0a4);
+    border:1px solid #d1a363;
+  }
+  :global(body:has(header [data-advent])) .callout h2 {color:#5e1c25}
+  :global(body:has(header [data-advent])) .callout :global(.button) {background:#812633;border-color:#812633;color:white}
+  :global(body:has(header [data-advent])) .section {position:relative}
+  :global(body:has(header [data-advent])) .section:first-of-type::before,
+  :global(body:has(header [data-advent])) .hero + .section::before {
+    content:"";position:absolute;top:13px;left:50%;transform:translateX(-50%);
+    width:min(232px,38vw);height:35px;background:var(--winter-flourish) center/contain no-repeat;
+  }
+}
+@media screen and (max-width:760px) {
+  :global(body:has(header [data-advent])) .hero::after {width:clamp(94px,24vw,148px)}
+  :global(body:has(header [data-advent])) .heroCopy {padding-top:87px}
+}

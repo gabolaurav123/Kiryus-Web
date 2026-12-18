@@ -47,3 +47,84 @@
   .buy { flex-basis:100%; min-height:50px; }
 }
 @media(prefers-reduced-motion:reduce) { .buy:hover { transform:none; } }
+.gift {display:none}
+
+/* The book reads as a gift, with the original artwork and purchase path intact. */
+@media screen {
+  :global(body:has(header [data-advent])) .section {
+    position:relative;isolation:isolate;overflow:hidden;
+    background:radial-gradient(ellipse at 21% 42%,#9f4a3b 0%,transparent 56%),
+      radial-gradient(ellipse at 95% 114%,#8a292f,transparent 50%),
+      linear-gradient(120deg,#6d2023,#48151e 68%,#531821);
+    padding-block:clamp(66px,6vw,93px);
+    border-block:4px double #dfbd7a;
+    color:#fff9ed;
+  }
+  :global(body:has(header [data-advent])) .section::before {
+    content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+    background:var(--winter-stars) left top/380px repeat-y,var(--winter-stars) right bottom/390px repeat-y;
+    mask-image:linear-gradient(90deg,#000,transparent 31%,transparent 78%,#000);
+    opacity:.73;
+  }
+  :global(body:has(header [data-advent])) .section::after {
+    content:"";position:absolute;inset:14px;border:1px solid #e7c98859;
+    border-radius:8px;z-index:-1;pointer-events:none;
+  }
+  :global(body:has(header [data-advent])) .inner {
+    position:relative;
+    width:min(1220px,calc(100% - 138px));
+    gap:clamp(42px,7vw,126px);
+  }
+  :global(body:has(header [data-advent])) .inner::before,
+  :global(body:has(header [data-advent])) .inner::after {
+    content:"";position:absolute;pointer-events:none;z-index:2;
+    width:clamp(162px,17vw,258px);aspect-ratio:1;
+    background:var(--winter-corner) center/contain no-repeat;
+    filter:drop-shadow(0 6px 10px #2b060b7a);
+  }
+  :global(body:has(header [data-advent])) .inner::before {left:-5.2%;top:calc(-1 * clamp(60px,5vw,77px))}
+  :global(body:has(header [data-advent])) .inner::after {right:-6%;bottom:calc(-1 * clamp(64px,6vw,93px));transform:rotate(180deg);width:clamp(126px,12vw,194px)}
+  :global(body:has(header [data-advent])) .visual {
+    box-shadow:0 0 0 5px #fff7e4,0 0 0 7px #dbad6e,0 26px 68px #23070775;
+    border-radius:12px;transform-origin:center;
+  }
+  :global(body:has(header [data-advent])) .copy {padding-right:14px}
+  :global(body:has(header [data-advent])) .gift {
+    display:flex;align-items:center;gap:10px;color:#ffdf9b;
+    font:italic 470 clamp(16px,1.46vw,21px)/1.38 var(--serif);
+  }
+  :global(body:has(header [data-advent])) .eyebrow {display:none}
+  :global(body:has(header [data-advent])) .copy h2 {color:#fffaf0}
+  :global(body:has(header [data-advent])) .copy h2 em {color:#ffda8d}
+  :global(body:has(header [data-advent])) .description,
+  :global(body:has(header [data-advent])) .format span>span {color:#f9e3db}
+  :global(body:has(header [data-advent])) .format>svg,
+  :global(body:has(header [data-advent])) .price {color:#ffdf9b}
+  :global(body:has(header [data-advent])) .checkoutNote {color:#f4ddd6;font-size:11px;margin-top:11px;max-width:90%}
+  :global(body:has(header [data-advent])) .purchase {border-color:#e6b6737d}
+  :global(body:has(header [data-advent])) .buy {
+    background:linear-gradient(110deg,#ffdf9d,#fff0c8 40%,#efc27e);border-color:#ffecbb;
+    color:#54171e;box-shadow:0 8px 24px #33081536;
+  }
+  :global(body:has(header [data-advent])) .buy:hover {background:#ffedcc}
+  :global(body:has(header [data-advent])) .buy:focus-visible {outline-color:white}
+}
+@media screen and (max-width:1100px) {
+  :global(body:has(header [data-advent])) .inner {width:calc(100% - 108px);gap:42px}
+  :global(body:has(header [data-advent])) .inner::after {width:112px;right:-55px;bottom:-66px}
+  :global(body:has(header [data-advent])) .copy {padding-right:0}
+}
+@media screen and (max-width:760px) {
+  :global(body:has(header [data-advent])) .section {padding-block:50px 58px}
+  :global(body:has(header [data-advent])) .section::after {inset:9px}
+  :global(body:has(header [data-advent])) .section::before {opacity:.43}
+  :global(body:has(header [data-advent])) .inner {width:calc(100% - 64px);max-width:520px;gap:36px}
+  :global(body:has(header [data-advent])) .inner::before {left:auto;top:-55px;right:-38px;width:111px;transform:scaleX(-1)}
+  :global(body:has(header [data-advent])) .inner::after {left:-36px;bottom:-59px;width:129px;transform:scaleY(-1)}
+  :global(body:has(header [data-advent])) .gift {max-width:84%;font-size:17px}
+  :global(body:has(header [data-advent])) .checkoutNote {max-width:calc(100% - 46px)}
+  :global(body:has(header [data-advent])) .copy h2 {font-size:clamp(39px,10.3vw,64px)}
+  :global(body:has(header [data-advent])) .copy h2 br {display:block}
+  :global(body:has(header [data-advent])) .copy h2 em::before {content:none}
+  :global(body:has(header [data-advent])) .visual {width:96%}
+}
