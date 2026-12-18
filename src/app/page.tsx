@@ -6,6 +6,7 @@ import { Action } from "@/components/ui/Action";
 import { Photo } from "@/components/ui/Photo";
 import { ResponsiveHeroPhoto } from "@/components/ui/ResponsiveHeroPhoto";
 import { Reveal } from "@/components/motion/Reveal";
+import { Season } from "@/components/Season";
 import { HeroAtmosphere } from "@/components/motion/AmbientMotion";
 import { Closing } from "@/components/sections/Closing";
 import { Published, eventEnded } from "@/components/sections/Published";
@@ -38,6 +39,7 @@ export default async function Home({ searchParams }: { searchParams: CmsSearchPa
     <section className={styles.hero} aria-labelledby="home-title">
       <HeroAtmosphere className={styles.atmosphere}><ResponsiveHeroPhoto desktop={enhancedLandscape} mobile={enhancedDawn} /></HeroAtmosphere>
       <div className={styles.heroShade} />
+      <Season place="landscape" />
       <div className={`container ${styles.heroInner}`}>
         <div className={styles.heroCopy}>
           <p className={styles.tag}><span /> {copy.tag}</p>

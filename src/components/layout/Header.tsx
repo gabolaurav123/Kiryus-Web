@@ -137,10 +137,10 @@ export function Header() {
 
   return (
     <header className={styles.header}>
-      <Season/>
       <div className={styles.headerInner}>
         <Link className={styles.brand} href="/" aria-label="Comunidad Kiryus · Inicio">
           <Image src="/images/kiryus-logo.webp" alt="Kiryus" width={124} height={60} className={styles.brandImage} priority />
+          <Season />
         </Link>
         <nav className={styles.desktopNav} aria-label="Navegación principal">
           <Dropdown label="Aldeas" items={villageLinks} id="villages-menu" pathname={pathname} />

@@ -18,7 +18,7 @@
   justify-content: space-between;
   gap: 24px;
 }
-.brand { flex-shrink: 0; }
+.brand { position: relative; flex-shrink: 0; }
 .brandImage {
   width: 114px;
   height: auto;

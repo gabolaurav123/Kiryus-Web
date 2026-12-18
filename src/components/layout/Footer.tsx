@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { villages } from "@/content/villages";
 import { festivalPhase } from "@/lib/festival-status";
 import { directWhatsapp, siteConfig } from "@/lib/config";
+import { Season } from "@/components/Season";
 import { SocialIcon } from "@/components/ui/SocialIcon";
 import styles from "./Navigation.module.css";
 
@@ -15,6 +16,7 @@ const socialLinks = [
 export function Footer() {
   return (
     <footer className={styles.footer}>
+      <Season place="footer" />
       <div className={styles.footerInner}>
         <div className={styles.footerTop}>
           <div className={styles.footerBrand}>

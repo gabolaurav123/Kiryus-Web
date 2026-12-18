@@ -1,18 +1,79 @@
-.season { position:absolute; top:calc(100% - 3px);left:0;right:0; height:0; pointer-events:none;user-select:none;color:#675633; }
-.season[data-gym=true] { color:#b49564; }
-.lights {display:flex;overflow:hidden;justify-content:center;align-items:start;width:100%;height:29px;}
-.lights svg {flex:none;width:194px;height:20px;overflow:visible;}
-.bulb,.spark {filter:drop-shadow(0 0 3px #ffd47d);animation:shine 3.6s ease-in-out infinite alternate;}
-.lights svg:nth-child(2n) .bulb {animation-delay:-2s;}
-.lights g:nth-child(odd) .bulb {animation-delay:-1.3s;}
-.left,.right {position:absolute;top:-3px;width:clamp(96px,9vw,145px);height:auto;filter:drop-shadow(0 2px 2px #1e273c26);}
-.left {left:0;}
-.right {right:0;transform:scaleX(-1);}
-.ornament {transform-origin:35px 18px;animation:sway 5s ease-in-out infinite alternate;}
-.right .ornament {animation-delay:-1.85s;}
-@keyframes shine {0%{opacity:.78;filter:drop-shadow(0 0 1px #ffe094);}100%{opacity:1;filter:drop-shadow(0 0 4px #ffe094) brightness(1.16);}}
-@keyframes sway {from {transform:rotate(-4deg);}to {transform:rotate(4deg);}}
-@media(max-width:900px){.left,.right{width:78px;}.lights svg{width:166px;height:17px;}}
-@media(max-width:560px){.left,.right{width:59px;}.lights svg{width:142px;height:15px;}}
-@media(prefers-reduced-motion:reduce){.bulb,.spark,.ornament {animation:none;}}
-@media print { .season {display:none;} }
+/* Small holly sprig next to the wordmark on every public page. */
+.brand { position:absolute; top:-2px; right:-27px; width:38px; transform:rotate(10deg); pointer-events:none; }
+.sprig { display:block; width:100%; height:auto; }
+.landscape { position:absolute; inset:0; overflow:hidden; pointer-events:none; user-select:none; }
+.sunlight { position:absolute; inset:0; background:radial-gradient(ellipse at 88% -14%,#fdc97454,transparent 54%),linear-gradient(to top,#52370529,transparent 29%); }
+.smallWish { display:none; }
+.mobile {
+  --size:clamp(228px,20.5vw,282px);
+  position:absolute; top:0; right:clamp(44px,7.6vw,142px); width:var(--size); height:100%;
+}
+.wreath,.star,.bells { position:absolute; transform-origin:50% 0; }
+.wreath { left:0; top:0; width:100%; padding-top:14%; animation:wreath 9s ease-in-out infinite alternate; }
+/* A cloth loop suspends the handmade wreath from the upper edge of the picture. */
+.wreath::before {
+  content:""; position:absolute; left:47.8%; top:0; width:4.4%; height:23%;
+  border-inline:1px solid #f6c58e;
+  background:linear-gradient(90deg,#690f1a,#c82b30 40%,#8d151c 75%,#611320);
+}
+.branches {
+  position:relative; width:100%; aspect-ratio:1; background: center/contain no-repeat url("/images/corona-kiryus.webp");
+  filter:drop-shadow(0 9px 10px #0e190e69);
+}
+.salutation {
+  position:absolute; display:flex; flex-direction:column; justify-content:center; align-items:center;
+  color:#fff3cf; left:17%; top:22%; width:66%; aspect-ratio:1; border-radius:50%;
+  background:radial-gradient(circle,#142c20cf,#2138239c 55%,#1524102b 70%,transparent 72%);
+  font:italic 520 calc(var(--size)*.122)/1.06 var(--serif); letter-spacing:-.045em; text-shadow:0 2px 8px #151903;
+}
+.salutation span { font-size:.78em; color:#ffe7a4; }
+.star,.bells { width:19%; animation:sway 6.5s ease-in-out infinite alternate; }
+.star { left:-23%; top:0; padding-top:42%; }
+.bells { right:-16%; top:0; padding-top:72%; width:21%; animation-delay:-5s; }
+.star::before,.bells::before { content:""; position:absolute; top:0; bottom:26%; left:50%; width:1px; background:repeating-linear-gradient(#ffe7b9 0 2px,#b4773b 2px 4px); }
+.star svg,.bells svg { display:block; width:100%; position:relative; height:auto; filter:drop-shadow(0 4px 4px #2712075c); }
+.star::before {bottom:33%;}
+.bells::before {bottom:16%;}
+.motes { position:absolute; inset:0; overflow:hidden; }
+.motes i,.glint { position:absolute; border-radius:100%; background:#ffe7a4; width:4px; height:4px; box-shadow:0 0 5px #fcbb40,0 0 14px 5px #ffb62b88; animation:firefly 7s ease-in-out alternate infinite; }
+.motes i:nth-child(3n) { width:7px;height:7px;filter:blur(1.5px);animation-duration:9s; }
+.motes i:nth-child(4n) { width:3px;height:3px;animation-duration:5.6s; }
+.glint { width:6%; height:auto; aspect-ratio:1; background:#fff2b6; box-shadow:none; clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%); animation:glint 4s ease-in-out infinite; }
+.glint:nth-of-type(1) {top:20%;left:47%;}
+.glint:nth-of-type(2) {top:46%;left:87%;animation-delay:-2.1s;}
+.glint:nth-of-type(3) {top:65%;left:15%;animation-delay:-1s;}
+.goodwill { position:relative; margin:auto; width:min(1300px,calc(100% - 48px)); display:flex;align-items:center;justify-content:center;gap:22px;padding:30px 0; text-align:center; color:#fceac0; font:italic 450 clamp(20px,2vw,30px)/1.22 var(--serif);border-bottom:1px solid #ffe0a633;}
+.goodwill .sprig { width:clamp(42px,6vw,82px);flex:none;filter:brightness(1.35); }
+.goodwill .sprig:last-child {transform:scaleX(-1);}
+@keyframes sway { from{transform:rotate(-5deg)}to{transform:rotate(5deg)} }
+@keyframes wreath { from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)} }
+@keyframes firefly { 0%,100%{opacity:.07;transform:translate(0,5px)}37%{opacity:.9}68%{opacity:.33;transform:translate(10px,-20px)}100%{transform:translate(-8px,-37px)} }
+@keyframes glint {0%,65%,100%{transform:scale(.15);opacity:.25}82%{transform:scale(1.15);opacity:1}}
+@media (max-width:1050px){.brand{width:29px;right:-20px;}}
+@media (max-width:950px){.mobile{--size:clamp(173px,23vw,216px);right:5.5vw;} .bells {padding-top:92%;}}
+@media (max-width:700px){
+  .mobile{--size:clamp(100px,23vw,150px);right:3vw;}
+  .motes{left:40%;}
+  .motes i:nth-child(even){display:none;}
+  .star,.bells{display:none;}
+  .wreath{padding-top:9%;}
+  .salutation{top:19%;font-size:calc(var(--size)*.127);}
+  .goodwill {gap:10px;padding:24px 0;}
+  .goodwill .sprig{width:35px;}
+}
+@media (max-width:560px) {
+  .smallWish {
+    position:absolute;top:9px;left:20px;display:flex;align-items:center;gap:7px;
+    font:italic 510 20px/1.15 var(--serif); color:#ffedbb; text-shadow:0 1px 5px #142414;
+  }
+  .smallWish svg {width:17px;}
+  .salutation {display:none;}
+  .mobile {--size:clamp(82px,25vw,128px); right:1.2vw;}
+  .wreath {padding-top:5%;}
+}
+@media (max-width:435px) {
+  .motes{left:84%;}
+}
+@media (max-width:360px) { .brand {display:none;} .mobile {--size:clamp(67px,calc(100vw - 251px),82px);} }
+@media (prefers-reduced-motion:reduce){.wreath,.star,.bells,.motes i,.glint {animation:none;} .motes i{opacity:.4;} }
+@media print { .landscape,.brand,.goodwill {display:none;} }
