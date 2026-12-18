@@ -35,7 +35,12 @@ try {
     await api("users",admin,{email,role,password,name:"Equipo de pruebas"},201);
     team[role]=await api("login","",{email,password});
   }
-  for(const path of ["","/usuarios","/contenido","/eventos","/publicaciones","/inventario","/ventas","/compradores","/consultas","/visitantes","/whatsapp"]) await view("/admin"+path,admin);
+  for(const path of ["","/usuarios","/contenido","/eventos","/publicaciones","/inventario","/ventas","/compradores","/consultas","/visitantes","/whatsapp","/meta","/crm"]) await view("/admin"+path,admin);
+  await api("directory",team.editor,null,403);
+  await api("meta",team.editor,null,403);
+  await api("meta",team.sales,null,403);
+  const contact = await api("directory",team.sales,{name:"Persona de prueba",email:randomUUID()+"@example.org"},201);
+  assert((await api("directory",admin)).rows.some(row=>row.id===contact.id));
   await api("sales",team.editor,null,403);
   await api("catalog",team.sales,{},403);
   await api("users",team.sales,null,403);

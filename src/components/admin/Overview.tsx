@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { TeamRole } from "@/lib/crm/types";
-import { Newspaper, CalendarDays, ChartNoAxesCombined, ShoppingBag, Package, ArrowUpRight, FilePenLine, MessagesSquare, UsersRound, Eye, Repeat, MousePointerClick } from "lucide-react";
+import { Newspaper, CalendarDays, ChartNoAxesCombined, ShoppingBag, Package, ArrowUpRight, FilePenLine, Link2, ContactRound, MessagesSquare, UsersRound, Eye, Repeat, MousePointerClick } from "lucide-react";
 import type { CmsPage } from "@/lib/cms/types";
 import { formatTime, useAdminData } from "./admin-request";
 import s from "./Studio.module.css";
@@ -13,6 +13,8 @@ export function Overview({ role, leadsEnabled }: { role: TeamRole; leadsEnabled:
     <header className={s.pageHead}><p>Comunidad Kiryus</p><h1>Resumen</h1></header>
     {admin && <QuickReport/>}
     <div className={s.cards}>
+      {role !== "editor" && <Link href="/admin/crm" className={s.card}><ContactRound/><h2>CRM · Contactos</h2><p>Edita fichas y exporta la tabla para Excel.</p><ArrowUpRight size={20}/></Link>}
+      {admin && <Link href="/admin/meta" className={s.card}><Link2/><h2>Conectar con Meta</h2><p>WhatsApp Business, Facebook e Instagram.</p><ArrowUpRight size={20}/></Link>}
       {role !== "sales" && <Link href="/admin/contenido" className={s.card}><FilePenLine/><h2>Editar la web</h2><p>Páginas, borradores y versiones.</p><ArrowUpRight size={20}/></Link>}
       {role !== "editor" && leadsEnabled && <Link href="/admin/consultas" className={s.card}><MessagesSquare/><h2>Leads y seguimiento</h2><p>Consultas y próximos pasos.</p><ArrowUpRight size={20}/></Link>}
       {role !== "sales" && <Link href="/admin/publicaciones" className={s.card}><Newspaper/><h2>Publicaciones</h2><p>Historias y secciones de inicio.</p><ArrowUpRight size={20}/></Link>}

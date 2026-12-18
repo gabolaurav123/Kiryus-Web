@@ -63,7 +63,7 @@ export function WhatsAppPanel() {
   }
 
   return <>
-    <header className={s.pageHead}><p>Comunicación</p><h1>WhatsApp</h1></header>
+    <header className={s.pageHead}><p>Comunicación</p><h1>WhatsApp</h1><div className={s.actions}><a href="/admin/crm">Abrir CRM</a><a href="/admin/meta">Conectar con Meta</a></div></header>
     <section className={s.panel}>
       <div className={s.headRow}>
         <div>

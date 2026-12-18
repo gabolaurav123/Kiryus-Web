@@ -26,7 +26,7 @@ export default function PrivacyPage() {
         </p>
       </section>
       <article className="prose legal-page container">
-        <p>Última actualización el 14 de diciembre de 2026.</p>
+        <p>Última actualización el 18 de diciembre de 2026.</p>
         <h2>Qué ocurre con el formulario</h2>
         <p>
           {crmEnabled ? "El formulario prepara una consulta para que puedas revisarla. Al aceptar el tratamiento para contacto y elegir Enviar consulta a Kiryus, se guardan tus datos y tu mensaje en el sistema privado de seguimiento de la comunidad. El equipo administrativo podrá revisarlos, anotar el seguimiento y responderte. Esto no crea una reserva ni confirma disponibilidad." : "El formulario prepara un mensaje en tu navegador. Mientras el sistema de recepción no esté activado, no lo envía a un servidor de Kiryus ni crea una reserva. Los datos permanecen en la página mientras preparas la consulta y no se guardan en una base de datos ni en el almacenamiento persistente de tu navegador."}
@@ -49,6 +49,7 @@ export default function PrivacyPage() {
           consulta. Puedes modificar el mensaje antes de enviarlo.
         </p>
         <h2>Conversaciones y compras</h2>
+        <p>Cuando nos escribes por WhatsApp, Messenger o Instagram o completas un formulario de Meta, los datos de contacto que compartes pueden completar tu ficha en el CRM. Administración y ventas usan el nombre, el correo, el teléfono, el país y otros datos de tu consulta para atenderte y hacer seguimiento. Puedes solicitar la corrección o eliminación de tu ficha.</p>
         <p>Cuando la comunidad vincula su WhatsApp al panel, el equipo de administración puede leer y responder los mensajes de texto individuales. La bandeja muestra hasta 100 mensajes recientes por conversación y depura los mensajes de más de 90 días al reiniciar el servicio.</p>
         <p>Para gestionar una compra, el equipo comercial puede registrar tu nombre, correo o teléfono, producto, cantidad, importe y fecha. Los pagos en plataformas externas se procesan allí. No envíes contraseñas ni datos de tu tarjeta por el formulario o el chat.</p>
         <h2>Canales externos</h2>

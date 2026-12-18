@@ -2,12 +2,12 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { Menu, X, LayoutDashboard, PanelsTopLeft, UsersRound, MessagesSquare, ExternalLink, LogOut, Sprout, ChartNoAxesCombined, Newspaper, CalendarDays, Package, ShoppingBag, ContactRound, MessageCircle, Search } from "lucide-react";
+import { Menu, X, LayoutDashboard, PanelsTopLeft, UsersRound, MessagesSquare, ExternalLink, LogOut, Sprout, ChartNoAxesCombined, Newspaper, CalendarDays, Package, ShoppingBag, ContactRound, MessageCircle, Link2, Search } from "lucide-react";
 import type { CrmSession } from "@/lib/crm/types";
 import { adminRequest } from "./admin-request";
 import s from "./Studio.module.css";
 
-export type Area = "inicio" | "contenido" | "usuarios" | "consultas" | "publicaciones" | "inventario" | "ventas" | "compradores" | "visitantes" | "whatsapp" | "eventos";
+export type Area = "inicio" | "contenido" | "usuarios" | "consultas" | "publicaciones" | "inventario" | "ventas" | "compradores" | "visitantes" | "whatsapp" | "eventos" | "crm" | "meta";
 
 export function AdminShell({ area, session, leadsEnabled, children }: {
   area: Area; session: CrmSession; leadsEnabled: boolean; children: ReactNode;
@@ -35,6 +35,8 @@ export function AdminShell({ area, session, leadsEnabled, children }: {
     { id: "inventario", label: "Inventario", Icon: Package, group: "Comercial", show: true },
     { id: "ventas", label: "Ventas", Icon: ShoppingBag, group: "Comercial", show: sell },
     { id: "compradores", label: "Compradores", Icon: ContactRound, group: "Comercial", show: sell },
+    { id: "crm", label: "CRM · Contactos", Icon: ContactRound, group: "Comunicación", show: sell },
+    { id: "meta", label: "Conectar con Meta", Icon: Link2, group: "Comunicación", show: admin },
     { id: "consultas", label: "Leads y seguimiento", Icon: MessagesSquare, group: "Comunicación", show: sell && leadsEnabled },
     { id: "whatsapp", label: "WhatsApp", Icon: MessageCircle, group: "Comunicación", show: admin },
     { id: "usuarios", label: "Equipo y vendedores", Icon: UsersRound, group: "Administración", show: admin },

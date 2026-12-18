@@ -1,5 +1,6 @@
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import type postgres from "postgres";
+import { initDirectory, fromMessage, ingest, sourceKey } from "../inbox/intake.mjs";
 import { ensureKiryusSchema, getKiryusSql } from "../postgres";
 import { leadUpdate, leadsCsv, makeFilter, readLead, type LeadRow } from "./core";
 import { fingerprint, verifyPassword } from "./credentials";
@@ -161,7 +162,11 @@ class PostgresCrmStore {
       (id,created_at,updated_at,consent_at,fields,search_text,village,interest,idempotency_key,payload_hash)
       VALUES (${id},${timestamp},${timestamp},${timestamp},${payload},${searchText},${fields.village},${fields.interest},${idempotencyKey},${payloadHash})
       ON CONFLICT (idempotency_key) DO NOTHING RETURNING id`;
-    if (result) return { id, createdAt: timestamp, replayed: false };
+    if (result) {
+      await ingest(this.sql, {channel:"Web",record:id,data:{...fields,country:fromMessage(fields.message).country,name:[fields.firstName,fields.lastName].join(" "),notes:[fields.interest,fields.village].filter(Boolean).join(" · ")}})
+        .catch(()=>console.warn("contact_sync_pending"));
+      return { id, createdAt: timestamp, replayed: false };
+    }
     const replay = await this.getLeadReplay(submission);
     if (!replay) throw new CrmError(409, "Vuelve a preparar tu consulta.");
     return replay;
@@ -202,7 +207,16 @@ class PostgresCrmStore {
   }
 
   async deleteLead(id: string) {
-    const result = await this.sql`DELETE FROM leads WHERE id=${id}`;
+    await initDirectory(this.sql);
+    const result = await this.sql.begin(async tx => {
+      await tx`SELECT pg_advisory_xact_lock(hashtext(current_schema() || ':people'))`;
+      const key=sourceKey("Web",id);
+      const [link]=await tx`SELECT person FROM crm_links WHERE key=${key}`;
+      if(link?.person) await tx`DELETE FROM crm_directory WHERE id=${link.person} AND channels='Web'
+        AND NOT EXISTS(SELECT 1 FROM crm_links WHERE person=${link.person} AND key<>${key})`;
+      await tx`INSERT INTO crm_links(key,kind) VALUES(${key},'record') ON CONFLICT(key) DO UPDATE SET person=NULL`;
+      return tx`DELETE FROM leads WHERE id=${id}`;
+    });
     if (!result.count) throw new CrmError(404, "La consulta ya no existe.");
   }
 

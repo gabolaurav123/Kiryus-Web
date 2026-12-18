@@ -16,6 +16,8 @@ import pino from "pino";
 const logger = pino({ level: "silent" });
 const serviceLog = event => console.info("Kiryus WhatsApp:", event);
 const safeError = () => "No se pudo completar la operación de WhatsApp. Comprobá el estado de la conexión.";
+import { fromMessage, ingest, senderPhone } from "../src/lib/inbox/intake.mjs";
+
 const validJid = jid => /^\d+(?::\d+)?@(s\.whatsapp\.net|lid)$/.test(jid);
 
 // Baileys QR pairing persists `me`, but does not always set `registered`.
@@ -214,6 +216,9 @@ export async function startWhatsAppBridge({ port = 0, token }) {
     const value = seal({ text: text.slice(0, 12000), name: String(message.pushName || "").slice(0, 140) });
     await sql`INSERT INTO whatsapp_messages (account,jid,id,outgoing,payload,sent_at,state)
       VALUES (${account},${jid},${id},false,${value},${sentAt},'received') ON CONFLICT DO NOTHING`;
+    const phone = senderPhone(jid, message.key?.remoteJidAlt, message.key?.participantAlt);
+    await ingest(sql,{channel:"WhatsApp",sender:jid,event:id,data:fromMessage(text, message.pushName, phone)})
+      .catch(() => serviceLog("contact_sync_error"));
   }
 
   async function conversations(jid) {
